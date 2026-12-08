@@ -1,0 +1,57 @@
+name: Forecast Update
+
+on:
+  schedule:
+    # Run every 3 hours at :17 to avoid peak load
+    - cron: '17 */3 * * *'
+  workflow_dispatch:  # Allow manual runs
+
+permissions:
+  contents: write
+
+jobs:
+  fetch-forecast:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+      
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+      
+      - name: Run tests
+        run: |
+          python -m pytest tests/ -v
+      
+      - name: Fetch forecast data
+        run: |
+          python scripts/fetch_forecast.py
+      
+      - name: Check for changes
+        id: check_changes
+        run: |
+          if git diff --quiet docs/data/forecast.json; then
+            echo "changed=false" >> $GITHUB_OUTPUT
+          else
+            echo "changed=true" >> $GITHUB_OUTPUT
+          fi
+      
+      - name: Commit and push if changed
+        if: steps.check_changes.outputs.changed == 'true'
+        run: |
+          git config user.name "Forecast Bot"
+          git config user.email "forecast-bot@users.noreply.github.com"
+          git add docs/data/forecast.json
+          git commit -m "Update forecast data - $(date -u +'%Y-%m-%d %H:%M UTC')"
+          git push
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thermal Day Scorecard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday tool for pilots, crisp and functional
+   IDEA a preflight weather briefing card: sky band header, a day's temperature trace, a traffic-light checklist
+   PICTURE 24h temperature curve with night shading, trigger line and the soaring window filled in sun yellow
+   COLOUR sky blue band, white/night ground, sun yellow window, green/amber/red ratings
+   TYPE Barlow Semi Condensed (aviation signage) + Barlow
+   LAYOUT sky band with title and verdict; chart wide with controls beside; checklist rows below; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1320);--ink:light-dark(#13202f,#e8eef6);--mut:light-dark(#566375,#9fb0c4);--line:light-dark(#dbe3ec,#22324a);--panel:light-dark(#f2f6fb,#121e30);--sky:#1559c2;--sky2:#0e3f8f;--sun:#ffb81c;--night:light-dark(#e6ecf4,#16233a);--g:#1f9d5b;--y:#d99a00;--r:#d23f31}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Barlow Semi Condensed",Barlow,sans-serif;letter-spacing:-.01em;line-height:1.05;margin:0}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:linear-gradient(180deg,var(--sky2),var(--sky));color:#fff}
+.top .wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:end}
+.top h1{font-size:clamp(34px,5vw,50px);text-wrap:balance}
+.top p{margin:10px 0 0;color:#d8e6fb;max-width:58ch}
+.top select,.top button{font:600 15px Barlow,sans-serif;padding:8px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.15);color:#fff;cursor:pointer}
+.top select:focus,.top button:focus{outline:2px solid #fff;outline-offset:2px}
+.status{margin-top:12px;font-size:13px;color:#d8e6fb}
+.status.stale{color:#ffb81c}
+.verdict{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:14px;padding:16px 18px}
+.verdict .lab{font-size:14px;color:#cfe0fa}
+.verdict .big{font-size:clamp(28px,3.6vw,40px);margin:2px 0 10px}
+.tally{display:flex;height:12px;border-radius:6px;overflow:hidden;background:rgba(255,255,255,.2)}
+.tally span{display:block;transition:width .3s}
+.counts{display:flex;gap:16px;margin-top:8px;font-size:14px;color:#e6efff;flex-wrap:wrap}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:0}
+.why{font-size:14px;color:#e6efff;margin-top:6px}
+.temp{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:28px}
+h2{font-size:28px;margin-bottom:4px}
+.sub{color:var(--mut);margin:0 0 14px}
+.fig{position:relative;min-height:340px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Barlow,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.ctl{margin-bottom:14px}
+.ctl label{display:flex;justify-content:space-between;font-weight:600}
+.ctl output{font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{width:100%;height:44px;accent-color:var(--sky);margin:0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:10px;margin-top:14px}
+.stat{border-top:3px solid var(--line);padding-top:6px}
+.stat .big{font-size:26px;white-space:nowrap}
+.stat small{display:block;color:var(--mut);font-size:13px}
+.hourly{margin-top:20px}
+.hourly-scroll{display:flex;gap:8px;overflow-x:auto;padding:8px 0;-webkit-overflow-scrolling:touch}
+.hour-card{flex:0 0 auto;min-width:100px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:13px;text-align:center}
+.hour-card.in-window{background:var(--sun);border-color:var(--sun);color:#000}
+.hour-card .time{font-weight:600;margin-bottom:4px}
+.hour-card .val{font-variant-numeric:tabular-nums}
+.kgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:12px 0}
+.kgrid label{font-size:13px;color:var(--mut);display:block}
+.kgrid input{width:100%;font:16px Barlow,sans-serif;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px}
+.kres{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.kres .big{font-size:40px}
+code{font-size:14px;overflow-wrap:anywhere}
+.grp{margin-top:26px}
+.grp h3{font-size:20px;padding-bottom:6px;border-bottom:2px solid var(--ink);margin-bottom:4px}
+.row{display:grid;grid-template-columns:200px repeat(3,minmax(0,1fr));gap:8px;padding:8px 0;border-bottom:1px solid var(--line);align-items:stretch}
+.row .nm{font-weight:600;align-self:center}
+.row .nm small{display:block;font-weight:400;color:var(--mut);font-size:13px}
+.pill{font:15px/1.3 Barlow,sans-serif;text-align:left;padding:10px 12px 10px 30px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;position:relative}
+.pill::before{content:"";position:absolute;left:11px;top:15px;width:11px;height:11px;border-radius:50%;background:var(--c)}
+.pill:hover{border-color:var(--c)}
+.pill:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.pill[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff;font-weight:600}
+.pill[aria-pressed=true]::before{background:#fff}
+.pill:disabled{cursor:default}
+.pill:disabled:not([aria-pressed=true]){opacity:.55}
+.crit{color:var(--r);font-size:13px;font-weight:600}
+.auto{color:var(--sky);font-size:13px;font-weight:600}
+.manual{color:var(--mut);font-size:13px;font-weight:600}
+.estimate{color:var(--y);font-size:13px;font-weight:600}
+.edited{color:var(--sky);font-size:12px;font-weight:600;margin-left:6px}
+.foot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.foot h3{font-size:20px;margin-bottom:6px}
+.foot ul{margin:0;padding-left:18px}
+.btn{font:600 15px Barlow,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.btn:disabled{opacity:.5;cursor:default}
+.note{color:var(--mut);font-size:14px}
+.alert{background:var(--panel);border:1px solid var(--y);border-radius:10px;padding:12px 16px;margin:16px 0;color:var(--ink)}
+.alert.error{border-color:var(--r)}
+@media(max-width:900px){.top .wrap,.temp{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}.row .nm{grid-column:1/-1}.foot{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr)}.kgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.fig{min-height:280px}}
+@media(prefers-reduced-motion:reduce){.tally span{transition:none}}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+  <div>
+    <h1>Thermal day scorecard</h1>
+    <p>Rate each factor from the morning forecast and sounding. The temperature curve and K index calculator fill in their rows automatically.</p>
+    <div style="margin-top:16px;display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+      <select id="siteSelect" aria-label="Select site"></select>
+      <div style="display:flex;gap:6px;flex-wrap:wrap" id="dayTabs"></div>
+      <button class="btn" id="revertBtn" disabled>Revert to forecast</button>
+    </div>
+    <div class="status" id="statusLine"></div>
+  </div>
+  <div class="verdict" aria-live="polite">
+    <div class="lab">Verdict</div>
+    <div class="big" id="vText">–</div>
+    <div class="tally" id="tally"></div>
+    <div class="counts" id="counts"></div>
+    <div class="why" id="why"></div>
+  </div>
+</div></header>
+
+<div class="band" style="padding-top:0;padding-bottom:0"><div class="wrap" id="alerts"></div></div>
+
+<section class="band"><div class="wrap temp">
+  <div>
+    <h2>Night-to-day temperature</h2>
+    <p class="sub">Overnight low to afternoon high, with sunrise, sunset and hours of daylight. The yellow area is when the surface is at or above the trigger temperature, which is your soaring window.</p>
+    <div class="fig"><svg id="chart" role="img" aria-label="24-hour temperature curve with trigger temperature and soaring window"></svg></div>
+    <div class="stats" id="stats"></div>
+    <div class="hourly">
+      <h3>Hour-by-hour (08:00–20:00)</h3>
+      <div class="hourly-scroll" id="hourlyStrip"></div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="ctl"><label for="lo">Overnight low <output id="loO"></output><span class="edited" id="loEdited" style="display:none">edited</span></label><input type="range" id="lo" min="-10" max="30" step="1" value="8"></div>
+    <div class="ctl"><label for="hi">Forecast high <output id="hiO"></output><span class="edited" id="hiEdited" style="display:none">edited</span></label><input type="range" id="hi" min="0" max="45" step="1" value="27"></div>
+    <div class="ctl"><label for="tr">Trigger temperature <output id="trO"></output><span class="edited" id="trEdited" style="display:none">edited</span></label><input type="range" id="tr" min="0" max="40" step="1" value="20"></div>
+    <div class="ctl"><label for="sr">Sunrise <output id="srO"></output><span class="edited" id="srEdited" style="display:none">edited</span></label><input type="range" id="sr" min="3" max="9.5" step="0.25" value="6.25"></div>
+    <div class="ctl"><label for="ss">Sunset <output id="ssO"></output><span class="edited" id="ssEdited" style="display:none">edited</span></label><input type="range" id="ss" min="15.5" max="22.5" step="0.25" value="20"></div>
+    <p class="note">Take the trigger temperature from the morning sounding: it's the surface temperature at which thermals reach a useful height. The curve puts the low at sunrise and the high about 2½ hours after solar noon. The soaring window only counts daylight hours.</p>
+  </div>
+</div></section>
+
+<section class="band" style="background:var(--panel)"><div class="wrap">
+  <h2>K index</h2>
+  <p class="sub">Thunderstorm and overdevelopment potential. <code>K = (T850 − T500) + Td850 − (T700 − Td700)</code>, all in °C from the sounding.</p>
+  <div class="kgrid" id="kgrid"></div>
+  <div class="kres"><span class="big" id="kVal">–</span><span id="kTxt"></span></div>
+</div></section>
+
+<main class="band"><div class="wrap">
+  <div style="display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap">
+    <div><h2>Factor checklist</h2><p class="sub" style="margin:0">Tap the option that matches today. <span class="crit">Critical</span> factors force a no-go for cross-country when red.</p></div>
+  </div>
+  <div id="list"></div>
+  <p class="note" style="margin-top:14px">Opens with a sample post-cold-front spring day. The thresholds are typical values: adjust climb rate, thermal tops and temperature range to what's normal where you fly.</p>
+</div></main>
+
+<footer class="band" style="border-top:1px solid var(--line)"><div class="wrap foot">
+  <div><h3>Always check</h3><ul><li>Thunderstorm and gust-front risk</li><li>Density altitude</li><li>Airspace ceilings</li><li>Outlanding fields along the route</li><li>Surface wind for landing</li></ul></div>
+  <div><h3>Sources</h3><ul><li>Skew-T sounding: lapse rate, K index, TI, trigger temperature</li><li>RASP, SkySight, TopMeteo</li><li>Forecast low and high, TAF/METAR</li><li>Open-Meteo forecast API</li></ul></div>
+  <div><h3>Morning signs</h3><ul><li>Early cumulus forming crisply</li><li>Dust devils</li><li>Soaring birds</li><li>First gliders climbing well</li></ul></div>
+</div></footer>
+
+<script>
+{
+const C={g:'var(--g)',y:'var(--y)',r:'var(--r)'};
+const L=['g','y','r'];
+const G=[
+ ['Stability',[
+  {id:'lapse',n:'Lapse rate',c:1,o:['Near dry adiabatic (~3°C/1,000 ft), deep','Moderate','Stable, warm air aloft']},
+  {id:'inv',n:'Inversion',o:['None, or burns off early','Weak, mid-level','Strong and low']},
+  {id:'ti',n:'Thermal index (TI)',o:['−3 or lower','−1 to −2','0 or positive']},
+  {id:'k',n:'K index',c:1,a:1,o:['Under 20: dry mid-levels','20–30: isolated storms possible','Over 30: overdevelopment likely']}]],
+ ['Heating',[
+  {id:'range',n:'Night-to-day range',a:1,o:['15°C+ (27°F+)','10–15°C (18–27°F)','Under 10°C (18°F)']},
+  {id:'margin',n:'High vs trigger temp',a:1,o:['Exceeds trigger by 5°C+','Just reaches it','Never reaches it']},
+  {id:'trig',n:'Trigger time',a:1,o:['Before 11:00','11:00–13:00','After 13:00, or never']},
+  {id:'ground',n:'Ground condition',o:['Dry','Damp but drying','Wet after rain, fog or stratus']}]],
+ ['Depth and cloud',[
+  {id:'tops',n:'Thermal tops (AGL)',o:['7,000 ft+','4,000–6,000 ft','Under 3,000 ft']},
+  {id:'spread',n:'Temp–dew point spread',o:['Wide: high cloud base','Moderate','Narrow (low base), or blue and hazy']},
+  {id:'cu',n:'Cumulus',c:1,o:['2/8–4/8, crisp, maybe streets','Blue thermals, or 5/8','Overdevelopment, spreadout, storms']},
+  {id:'ci',n:'High cloud (cirrus)',o:['None','Thin or patchy','Thick, moving in']}]],
+ ['Wind and pattern',[
+  {id:'wind',n:'Wind aloft',o:['Under 15 kt','15–20 kt','Over 20 kt or strong shear']},
+  {id:'syn',n:'Synoptic pattern',o:['1–2 days post cold front, weak high','Slack gradient, ill-defined','Warm sector, strong ridge, front coming']}]],
+ ['Expected result',[
+  {id:'climb',n:'Climb rate',o:['4–6+ kt','2–3 kt','Under 2 kt']},
+  {id:'win',n:'Soaring window',a:1,o:['6+ hours','3–5 hours','Under 3 hours']},
+  {id:'vis',n:'Visibility',o:['Over 30 mi','10–30 mi','Hazy, under 10 mi']}]]
+];
+const ROWS=G.flatMap(g=>g[1]);
+const SAMPLE={lapse:0,inv:0,ti:0,ground:0,tops:0,spread:0,cu:0,ci:1,wind:0,syn:0,climb:0,vis:0};
+const KS={t850:14,td850:4,t700:2,td700:-14,t500:-16};
+const KF=[['t850','T850'],['td850','Td850'],['t700','T700'],['td700','Td700'],['t500','T500']];
+
+let st={};
+let forecastData=null;
+let currentSite=null;
+let currentDay=0;
+let overrides={};
+
+const KEY='***';
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||null}catch(e){return null}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const fresh=()=>({sel:{...SAMPLE},lo:8,hi:27,tr:20,sr:6.25,ss:20,k:{...KS}});
+st=Object.assign(fresh(),load()||{});
+
+const $=id=>document.getElementById(id);
+const f=c=>Math.round(c*9/5+32);
+const hm=h=>{const m=Math.round(h*60);return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+
+$('kgrid').innerHTML=KF.map(([k,l])=>`<div><label for="k_${k}">${l} °C</label><input type="number" id="k_${k}" step="1" inputmode="numeric"></div>`).join('');
+$('list').innerHTML=G.map(([gn,rs])=>`<div class="grp"><h3>${gn}</h3>${rs.map(r=>`<div class="row" data-id="${r.id}"><div class="nm">${r.n}${r.c?' <small class="crit">Critical</small>':''}${r.a?' <small class="auto">Set from the calculator above</small>':''}${r.manual?' <small class="manual">Manual</small>':''}${r.estimate?' <small class="estimate">Estimate</small>':''}</div>${r.o.map((t,i)=>`<button class="pill" style="--c:${C[L[i]]}" data-i="${i}" aria-pressed="false"${r.a?' disabled':''}>${t}</button>`).join('')}</div>`).join('')}</div>`).join('');
+
+// Mark manual and estimate rows
+ROWS.forEach(r=>{
+  if(r.id==='syn'||r.id==='climb')r.manual=true;
+  if(r.id==='ground'||r.id==='cu'||r.id==='vis')r.estimate=true;
+});
+
+const pk=()=>Math.min((st.sr+st.ss)/2+2.5,st.ss-.5);
+const T=h=>{const{lo,hi,sr}=st,p=pk();if(h<sr)h+=24;if(h<=p)return lo+(hi-lo)*(1-Math.cos(Math.PI*(h-sr)/(p-sr)))/2;return hi-(hi-lo)*(1-Math.cos(Math.PI*(h-p)/(sr+24-p)))/2};
+const win=()=>{let a=null,b=null;for(let h=st.sr;h<=st.ss;h+=.05){if(T(h)>=st.tr){if(a===null)a=h;b=h}}return a===null?null:[a,b]};
+
+const s=$('chart');
+const draw=()=>{
+ const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+ const m={l:40,r:W<520?62:90,t:40,b:30};
+ const {lo,hi,tr,sr,ss}=st;
+ const ymin=Math.floor((Math.min(lo,tr)-3)/5)*5,ymax=Math.ceil((Math.max(hi,tr)+3)/5)*5;
+ const X=h=>m.l+h/24*(W-m.l-m.r),Y=t=>m.t+(ymax-t)/(ymax-ymin)*(H-m.t-m.b);
+ let o='';
+ o+=`<rect x="${X(0)}" y="${m.t}" width="${X(sr)-X(0)}" height="${H-m.t-m.b}" fill="var(--night)"/><rect x="${X(ss)}" y="${m.t}" width="${X(24)-X(ss)}" height="${H-m.t-m.b}" fill="var(--night)"/>`;
+ const sy=m.t-18,dl=ss-sr;
+ o+=`<line x1="${X(sr)}" x2="${X(ss)}" y1="${sy}" y2="${sy}" stroke="var(--sun)" stroke-width="3"/>`;
+ [[sr,'Sunrise'],[ss,'Sunset']].forEach(([h,l],i)=>{o+=`<line x1="${X(h)}" x2="${X(h)}" y1="${sy}" y2="${H-m.b}" stroke="var(--sun)" stroke-width="1.5" stroke-dasharray="3 4"/><circle cx="${X(h)}" cy="${sy}" r="6" fill="var(--sun)"/><text x="${X(h)+(i?-10:10)}" y="${sy+4}" text-anchor="${i?'end':'start'}">${W<520?'':l+' '}${hm(h)}</text>`});
+ if(X(ss)-X(sr)>(W<520?150:260))o+=`<text x="${(X(sr)+X(ss))/2}" y="${sy+4}" text-anchor="middle" font-weight="600">${dl.toFixed(1)} h daylight</text>`;
+ for(let t=ymin;t<=ymax;t+=5){o+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--line)"/><text x="${m.l-6}" y="${Y(t)+4}" text-anchor="end" style="fill:var(--mut)">${t}°</text>`}
+ const step=W<520?6:3;
+ for(let h=0;h<=24;h+=step)o+=`<text x="${X(h)}" y="${H-8}" text-anchor="middle" style="fill:var(--mut)">${String(h%24).padStart(2,'0')}:00</text>`;
+ const w=win();
+ if(w){let p=`M${X(w[0])},${Y(tr)}`;for(let h=w[0];h<=w[1];h+=.1)p+=`L${X(h)},${Y(Math.max(T(h),tr))}`;p+=`L${X(w[1])},${Y(tr)}Z`;o+=`<path d="${p}" fill="var(--sun)" opacity=".75"/>`}
+ let c='';for(let h=0;h<=24;h+=.2)c+=(h?'L':'M')+X(h)+','+Y(T(h));
+ o+=`<path d="${c}" fill="none" stroke="var(--sky)" stroke-width="3.5" stroke-linecap="round"/>`;
+ o+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(tr)}" y2="${Y(tr)}" stroke="var(--r)" stroke-width="2" stroke-dasharray="6 5"/><text x="${W-m.r+6}" y="${Y(tr)+4}" style="fill:var(--r)">Trigger ${tr}°</text>`;
+ o+=`<circle cx="${X(sr)}" cy="${Y(lo)}" r="5.5" fill="var(--sky)"/><text x="${X(sr)}" y="${Y(lo)+20}" text-anchor="middle">Low ${lo}°</text>`;
+ o+=`<circle cx="${X(pk())}" cy="${Y(hi)}" r="5.5" fill="var(--sky)"/><text x="${X(pk())}" y="${Y(hi)-11}" text-anchor="middle">High ${hi}°</text>`;
+ const bx=W-m.r+(W<520?30:44);
+ if(Math.abs(Y(tr)-(Y(hi)+Y(lo))/2)>20||W>=520){
+  o+=`<line x1="${bx}" x2="${bx}" y1="${Y(hi)}" y2="${Y(lo)}" stroke="var(--ink)" stroke-width="2"/><line x1="${bx-5}" x2="${bx+5}" y1="${Y(hi)}" y2="${Y(hi)}" stroke="var(--ink)" stroke-width="2"/><line x1="${bx-5}" x2="${bx+5}" y2="${Y(lo)}" stroke="var(--ink)" stroke-width="2"/>`;
+  if(W>=520)o+=`<text x="${bx+8}" y="${(Y(hi)+Y(lo))/2-2}" font-weight="600">${hi-lo}°C</text><text x="${bx+8}" y="${(Y(hi)+Y(lo))/2+14}" style="fill:var(--mut)">range</text>`;
+ }
+ s.innerHTML=o;
+};
+const ro=new ResizeObserver(draw);ro.observe(s);
+
+const update=()=>{
+ const {lo,hi,tr}=st;
+ $('sr').value=st.sr;$('ss').value=st.ss;$('srO').textContent=hm(st.sr);$('ssO').textContent=hm(st.ss);
+ $('lo').value=lo;$('hi').value=hi;$('tr').value=tr;
+ $('loO').textContent=`${lo}°C (${f(lo)}°F)`;$('hiO').textContent=`${hi}°C (${f(hi)}°F)`;$('trO').textContent=`${tr}°C (${f(tr)}°F)`;
+ const rg=hi-lo,w=win(),wl=w?w[1]-w[0]:0,mg=hi-tr;
+ const sel=st.sel;
+ sel.range=rg>=15?0:rg>=10?1:2;
+ sel.margin=mg>=5?0:mg>=0?1:2;
+ sel.trig=!w?2:w[0]<11?0:w[0]<=13?1:2;
+ sel.win=wl>=6?0:wl>=3?1:2;
+ const k=st.k,kv=(k.t850-k.t500)+k.td850-(k.t700-k.td700);
+ const kok=KF.every(([x])=>Number.isFinite(k[x]));
+ sel.k=!kok?1:kv<20?0:kv<=30?1:2;
+ KF.forEach(([x])=>{const el=$('k_'+x);if(document.activeElement!==el)el.value=k[x]});
+ $('kVal').textContent=kok?kv:'–';$('kVal').style.color=C[L[sel.k]];
+ $('kTxt').textContent=!kok?'Enter all five values':kv<20?'Low thunderstorm risk: good for crisp cumulus':kv<=30?'Isolated to scattered storms possible: watch for overdevelopment':'Storms likely: expect overdevelopment and spreadout';
+ const sc=(v,cl,l)=>`<div class="stat" style="border-color:${C[L[cl]]}"><span class="big">${v}</span><small>${l}</small></div>`;
+ const dl=st.ss-st.sr;
+ $('stats').innerHTML=`<div class="stat" style="border-color:var(--sun)"><span class="big">${Math.floor(dl)}h ${String(Math.round(dl%1*60)).padStart(2,'0')}m</span><small>Daylight ${hm(st.sr)}–${hm(st.ss)}</small></div>`+sc(`${rg}°C`,sel.range,`Range (${Math.round(rg*9/5)}°F)`)+sc(w?hm(w[0]):'Never',sel.trig,'Trigger reached')+sc(w?`${wl.toFixed(1)} h`:'0 h',sel.win,w?`Window ${hm(w[0])}–${hm(w[1])}`:'No soaring window')+sc(`${mg>0?'+':''}${mg}°C`,sel.margin,'High above trigger');
+ document.querySelectorAll('.row').forEach(r=>{const v=sel[r.dataset.id];r.querySelectorAll('.pill').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.i===v)))});
+ const n=[0,0,0];ROWS.forEach(r=>{if(sel[r.id]!=null)n[sel[r.id]]++});
+ const tot=n[0]+n[1]+n[2];
+ const critR=ROWS.filter(r=>r.c&&sel[r.id]===2).map(r=>r.n);
+ let v,why;
+ if(critR.length){v='No-go for cross-country';why='Red on: '+critR.join(', ')}
+ else if(n[2]===0&&n[0]/tot>=.7){v='Go cross-country';why='Mostly green with no red factors'}
+ else if(n[2]<=2){v='Stay local or fly a short task';why=n[2]?`${n[2]} red factor${n[2]>1?'s':''}: plan conservatively`:'Too much amber for a long task'}
+ else{v='Poor soaring day';why=`${n[2]} red factors`}
+ $('vText').textContent=v;$('why').textContent=why;
+ $('tally').innerHTML=n.map((x,i)=>`<span style="width:${x/tot*100}%;background:${C[L[i]]}"></span>`).join('');
+ $('counts').innerHTML=['Green','Amber','Red'].map((l,i)=>`<span><i class="dot" style="background:${C[L[i]]}"></i>${n[i]} ${l.toLowerCase()}</span>`).join('');
+ draw();save();
+ updateRevertBtn();
+};
+
+function updateRevertBtn(){
+  const hasOverrides=Object.keys(overrides).length>0;
+  $('revertBtn').disabled=!hasOverrides;
+  // Show/hide edited tags
+  ['lo','hi','tr','sr','ss'].forEach(id=>{
+    $(id+'Edited').style.display=overrides[id]?'inline':'none';
+  });
+}
+
+function loadForecast(){
+  fetch('data/forecast.json?ts='+Date.now())
+    .then(r=>r.json())
+    .then(data=>{
+      forecastData=data;
+      populateSiteSelect();
+      if(forecastData.sites.length>0){
+        currentSite=forecastData.sites[0];
+        populateDayTabs();
+        loadDay(0);
+        showStatus();
+      }
+    })
+    .catch(err=>{
+      console.error('Failed to load forecast:',err);
+      showAlert('Live forecast unavailable, showing sample day','error');
+      showStatus();
+    });
+}
+
+function populateSiteSelect(){
+  const sel=$('siteSelect');
+  sel.innerHTML=forecastData.sites.map((s,i)=>`<option value="${i}">${s.name}</option>`).join('');
+  sel.addEventListener('change',e=>{
+    currentSite=forecastData.sites[+e.target.value];
+    populateDayTabs();
+    loadDay(0);
+    showStatus();
+  });
+}
+
+function populateDayTabs(){
+  const tabs=$('dayTabs');
+  // Generate labels: Today, Tomorrow, then weekday abbreviations
+  const today=new Date();
+  const labels=[];
+  for(let i=0;i<7;i++){
+    const d=new Date(today);
+    d.setDate(d.getDate()+i);
+    if(i===0)labels.push('Today');
+    else if(i===1)labels.push('Tomorrow');
+    else labels.push(d.toLocaleDateString('en-US',{weekday:'short'})); // Mon, Tue, etc.
+  }
+  tabs.innerHTML=currentSite.days.map((d,i)=>`<button class="btn" data-day="${i}" ${i===currentDay?'style="background:rgba(255,255,255,.3)"':''}>${labels[i]||d.date}</button>`).join('');
+  tabs.querySelectorAll('button').forEach(btn=>{
+    btn.addEventListener('click',e=>{
+      currentDay=+e.target.dataset.day;
+      populateDayTabs();
+      loadDay(currentDay);
+    });
+  });
+}
+
+function loadDay(dayIndex){
+  if(!currentSite||!currentSite.days[dayIndex])return;
+  const day=currentSite.days[dayIndex];
+  
+  // Update sliders from forecast
+  st.lo=Math.round(day.t_min_c);
+  st.hi=Math.round(day.t_max_c);
+  st.tr=Math.round(day.trigger_c);
+  st.sr=parseTime(day.sunrise);
+  st.ss=parseTime(day.sunset);
+  
+  // Update K inputs
+  if(day.k_inputs){
+    KF.forEach(([k])=>{
+      if(day.k_inputs[k]!==undefined)st.k[k]=day.k_inputs[k];
+    });
+  }
+  
+  // Update ratings
+  if(day.ratings){
+    Object.entries(day.ratings).forEach(([id,rating])=>{
+      const idx={g:0,y:1,r:2}[rating];
+      if(idx!==undefined)st.sel[id]=idx;
+    });
+  }
+  
+  // Update hourly strip
+  updateHourlyStrip(day);
+  
+  // Clear overrides for new day
+  overrides={};
+  
+  update();
+}
+
+function parseTime(t){
+  const [h,m]=t.split(':').map(Number);
+  return h+m/60;
+}
+
+function updateHourlyStrip(day){
+  const strip=$('hourlyStrip');
+  if(!day.hourly||day.hourly.length===0){
+    strip.innerHTML='<p class="note">No hourly data available</p>';
+    return;
+  }
+  
+  const trigger=day.trigger_c;
+  strip.innerHTML=day.hourly.map(h=>{
+    const inWindow=h.t_c>=trigger;
+    const topFt=h.usable_top_ft_agl||0;
+    const baseFt=h.cloud_base_ft_agl||'-';
+    const wind=h.wind_850_kt||'-';
+    const highCloud=h.high_cloud_pct||'-';
+    
+    return `<div class="hour-card${inWindow?' in-window':''}">
+      <div class="time">${h.time}</div>
+      <div class="val">${h.t_c}°C</div>
+      <div class="val">Top: ${topFt}ft</div>
+      <div class="val">Base: ${baseFt}ft</div>
+      <div class="val">Wind: ${wind}kt</div>
+      <div class="val">High: ${highCloud}%</div>
+    </div>`;
+  }).join('');
+}
+
+function showAlert(msg,type='info'){
+  const alerts=$('alerts');
+  const alert=document.createElement('div');
+  alert.className='alert'+(type==='error'?' error':'');
+  alert.textContent=msg;
+  alerts.appendChild(alert);
+  setTimeout(()=>alert.remove(),10000);
+}
+
+function showStatus(){
+  const status=$('statusLine');
+  if(!forecastData){
+    status.textContent='Sample day (no forecast data)';
+    return;
+  }
+  
+  const genTime=new Date(forecastData.generated_utc);
+  const now=new Date();
+  const hoursOld=(now-genTime)/3600000;
+  
+  let text=`Forecast updated ${genTime.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'})} (${forecastData.source})`;
+  
+  if(hoursOld>12||forecastData.sites[0]?.stale){
+    text+=' ⚠️ Data may be stale';
+    status.className='status stale';
+  }else{
+    status.className='status';
+  }
+  
+  status.textContent=text;
+}
+
+$('revertBtn').addEventListener('click',()=>{
+  overrides={};
+  loadDay(currentDay);
+});
+
+['lo','hi','tr','sr','ss'].forEach(id=>$(id).addEventListener('input',e=>{
+  st[id]=+e.target.value;
+  overrides[id]=true;
+  update();
+}));
+
+KF.forEach(([x])=>$('k_'+x).addEventListener('input',e=>{
+  const v=parseFloat(e.target.value);
+  st.k[x]=Number.isFinite(v)?v:NaN;
+  update();
+}));
+
+$('list').addEventListener('click',e=>{
+  const b=e.target.closest('.pill');
+  if(!b||b.disabled)return;
+  const rowId=b.closest('.row').dataset.id;
+  st.sel[rowId]=+b.dataset.i;
+  overrides[rowId]=true;
+  update();
+});
+
+loadForecast();
+update();
+}
+</script>
+</body>
+</html>

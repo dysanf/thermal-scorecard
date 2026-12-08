@@ -1,0 +1,10 @@
+[
+  {
+    "id": "nephi",
+    "name": "Nephi Municipal Airport",
+    "lat": 39.7366,
+    "lon": -111.8701,
+    "elevation_m": 1531,
+    "trigger_target_ft_agl": 3000
+  }
+]
