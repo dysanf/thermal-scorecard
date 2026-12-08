@@ -570,24 +570,22 @@ function updateProfileChart(day){
   });
   o+=`<path d="${windpath}" fill="none" stroke="var(--y)" stroke-width="2" opacity=".8"/>`;
   
-  // Wind direction arrows (if data available)
+  // Wind direction labels (cardinal directions)
+  const dirToCardinal = dir => {
+    if (dir === undefined || dir === null) return '';
+    const directions = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+    const index = Math.round(dir / 45) % 8;
+    return directions[index];
+  };
+  
   data.forEach((h,i)=>{
     if(h.wind_850_dir!==undefined&&h.wind_850_kt>0){
       const x=X(i);
       const y=YWind(h.wind_850_kt);
-      const dir=h.wind_850_dir;
-      // Arrow pointing in wind direction (0=N, 90=E, etc.)
-      const rad=(dir-90)*Math.PI/180;
-      const len=8;
-      const x2=x+len*Math.cos(rad);
-      const y2=y+len*Math.sin(rad);
-      o+=`<line x1="${x}" y1="${y}" x2="${x2}" y2="${y2}" stroke="var(--y)" stroke-width="2" opacity=".9"/>`;
-      // Arrowhead
-      const headLen=4;
-      const angle1=rad+2.5;
-      const angle2=rad-2.5;
-      o+=`<line x1="${x2}" y1="${y2}" x2="${x2+headLen*Math.cos(angle1)}" y2="${y2+headLen*Math.sin(angle1)}" stroke="var(--y)" stroke-width="2" opacity=".9"/>`;
-      o+=`<line x1="${x2}" y1="${y2}" x2="${x2+headLen*Math.cos(angle2)}" y2="${y2+headLen*Math.sin(angle2)}" stroke="var(--y)" stroke-width="2" opacity=".9"/>`;
+      const cardinal=dirToCardinal(h.wind_850_dir);
+      if(cardinal){
+        o+=`<text x="${x}" y="${y-8}" text-anchor="middle" style="fill:var(--y);font-size:10px;font-weight:600">${cardinal}</text>`;
+      }
     }
   });
   
