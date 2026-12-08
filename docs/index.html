@@ -206,6 +206,11 @@ code{font-size:14px;overflow-wrap:anywhere}
       <h3>Hour-by-hour (08:00–20:00)</h3>
       <div class="hourly-scroll" id="hourlyStrip"></div>
     </div>
+    <div class="hourly" style="margin-top:32px">
+      <h3>Thermal profile and wind</h3>
+      <p class="sub">Thermal tops and cloud base in feet AGL, wind speed in knots at 850 hPa. Hours inside the soaring window are shaded yellow.</p>
+      <div class="fig" style="min-height:280px"><svg id="profileChart" role="img" aria-label="Hour-by-hour thermal tops, cloud base, and wind speed"></svg></div>
+    </div>
   </div>
   <div class="panel">
     <div class="ctl"><label for="lo">Overnight low <output id="loO"></output><span class="edited" id="loEdited" style="display:none">edited</span></label><input type="range" id="lo" min="-10" max="30" step="1" value="8"></div>
@@ -459,6 +464,9 @@ function loadDay(dayIndex){
   // Update hourly strip
   updateHourlyStrip(day);
   
+  // Update profile chart
+  updateProfileChart(day);
+  
   // Clear overrides for new day
   overrides={};
   
@@ -494,6 +502,98 @@ function updateHourlyStrip(day){
       <div class="val">High: ${highCloud}%</div>
     </div>`;
   }).join('');
+}
+
+function updateProfileChart(day){
+  const svg=$('profileChart');
+  if(!day.hourly||day.hourly.length===0){
+    svg.innerHTML='<text x="50%" y="50%" text-anchor="middle" style="fill:var(--mut)">No hourly data</text>';
+    return;
+  }
+  
+  const W=svg.clientWidth||800,H=svg.clientHeight||280;
+  const m={l:50,r:60,t:30,b:40};
+  const data=day.hourly;
+  const trigger=day.trigger_c;
+  
+  // Find ranges
+  const tops=data.map(h=>h.usable_top_ft_agl||0);
+  const bases=data.map(h=>h.cloud_base_ft_agl||0);
+  const winds=data.map(h=>h.wind_850_kt||0);
+  
+  const maxAlt=Math.max(...tops,...bases,1000);
+  const maxWind=Math.max(...winds,10);
+  
+  const X=i=>m.l+(i/(data.length-1))*(W-m.l-m.r);
+  const YAlt=ft=>m.t+(maxAlt-ft)/maxAlt*(H-m.t-m.b);
+  const YWind=kt=>m.t+(maxWind-kt)/maxWind*(H-m.t-m.b);
+  
+  let o='';
+  
+  // Shade window hours
+  data.forEach((h,i)=>{
+    if(h.t_c>=trigger){
+      const x1=X(i)-(X(1)-X(0))/2;
+      const x2=X(i)+(X(1)-X(0))/2;
+      o+=`<rect x="${Math.max(x1,m.l)}" y="${m.t}" width="${Math.min(x2-x1,W-m.r-Math.max(x1,m.l))}" height="${H-m.t-m.b}" fill="var(--sun)" opacity=".15"/>`;
+    }
+  });
+  
+  // Grid lines for altitude
+  for(let ft=0;ft<=maxAlt;ft+=2000){
+    const y=YAlt(ft);
+    o+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y}" y2="${y}" stroke="var(--line)" stroke-width="1" opacity=".5"/>`;
+    o+=`<text x="${m.l-8}" y="${y+4}" text-anchor="end" style="fill:var(--mut);font-size:11px">${ft/1000}k</text>`;
+  }
+  
+  // Cloud base line (dashed)
+  let basepath='';
+  data.forEach((h,i)=>{
+    const base=h.cloud_base_ft_agl||0;
+    basepath+=(i?'L':'M')+X(i)+','+YAlt(base);
+  });
+  o+=`<path d="${basepath}" fill="none" stroke="var(--mut)" stroke-width="2" stroke-dasharray="4 3" opacity=".7"/>`;
+  
+  // Thermal top line (solid)
+  let toppath='';
+  data.forEach((h,i)=>{
+    const top=h.usable_top_ft_agl||0;
+    toppath+=(i?'L':'M')+X(i)+','+YAlt(top);
+  });
+  o+=`<path d="${toppath}" fill="none" stroke="var(--sky)" stroke-width="2.5"/>`;
+  
+  // Wind bars (right axis)
+  const barW=(W-m.l-m.r)/data.length*0.6;
+  data.forEach((h,i)=>{
+    const wind=h.wind_850_kt||0;
+    const x=X(i)-barW/2;
+    const y=YWind(wind);
+    const h2=H-m.b-y;
+    o+=`<rect x="${x}" y="${y}" width="${barW}" height="${h2}" fill="var(--y)" opacity=".6"/>`;
+  });
+  
+  // Wind axis labels (right side)
+  for(let kt=0;kt<=maxWind;kt+=10){
+    const y=YWind(kt);
+    o+=`<text x="${W-m.r+8}" y="${y+4}" style="fill:var(--mut);font-size:11px">${kt}kt</text>`;
+  }
+  
+  // X-axis labels (hours)
+  data.forEach((h,i)=>{
+    if(i%2===0){ // Every other hour to avoid crowding
+      o+=`<text x="${X(i)}" y="${H-8}" text-anchor="middle" style="fill:var(--mut);font-size:11px">${h.time}</text>`;
+    }
+  });
+  
+  // Legend
+  o+=`<rect x="${m.l}" y="${m.t-20}" width="12" height="3" fill="var(--sky)"/>`;
+  o+=`<text x="${m.l+18}" y="${m.t-14}" style="fill:var(--ink);font-size:12px">Thermal top</text>`;
+  o+=`<rect x="${m.l+100}" y="${m.t-20}" width="12" height="3" fill="var(--mut)" stroke-dasharray="4 3"/>`;
+  o+=`<text x="${m.l+118}" y="${m.t-14}" style="fill:var(--ink);font-size:12px">Cloud base</text>`;
+  o+=`<rect x="${m.l+200}" y="${m.t-22}" width="12" height="8" fill="var(--y)" opacity=".6"/>`;
+  o+=`<text x="${m.l+218}" y="${m.t-14}" style="fill:var(--ink);font-size:12px">Wind (kt)</text>`;
+  
+  svg.innerHTML=o;
 }
 
 function showAlert(msg,type='info'){
