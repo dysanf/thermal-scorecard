@@ -521,7 +521,7 @@ function updateProfileChart(day){
   const bases=data.map(h=>h.cloud_base_ft_agl||0);
   const winds=data.map(h=>h.wind_850_kt||0);
   
-  const maxAlt=Math.max(...tops,...bases,1000);
+  const maxAlt=18000; // Fixed 0-18k ft
   const maxWind=Math.max(...winds,10);
   
   const X=i=>m.l+(i/(data.length-1))*(W-m.l-m.r);
@@ -539,8 +539,8 @@ function updateProfileChart(day){
     }
   });
   
-  // Grid lines for altitude
-  for(let ft=0;ft<=maxAlt;ft+=2000){
+  // Grid lines for altitude (every 3000 ft)
+  for(let ft=0;ft<=maxAlt;ft+=3000){
     const y=YAlt(ft);
     o+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y}" y2="${y}" stroke="var(--line)" stroke-width="1" opacity=".5"/>`;
     o+=`<text x="${m.l-8}" y="${y+4}" text-anchor="end" style="fill:var(--mut);font-size:11px">${ft/1000}k</text>`;
@@ -562,14 +562,33 @@ function updateProfileChart(day){
   });
   o+=`<path d="${toppath}" fill="none" stroke="var(--sky)" stroke-width="2.5"/>`;
   
-  // Wind bars (right axis)
-  const barW=(W-m.l-m.r)/data.length*0.6;
+  // Wind line (right axis)
+  let windpath='';
   data.forEach((h,i)=>{
     const wind=h.wind_850_kt||0;
-    const x=X(i)-barW/2;
-    const y=YWind(wind);
-    const h2=H-m.b-y;
-    o+=`<rect x="${x}" y="${y}" width="${barW}" height="${h2}" fill="var(--y)" opacity=".6"/>`;
+    windpath+=(i?'L':'M')+X(i)+','+YWind(wind);
+  });
+  o+=`<path d="${windpath}" fill="none" stroke="var(--y)" stroke-width="2" opacity=".8"/>`;
+  
+  // Wind direction arrows (if data available)
+  data.forEach((h,i)=>{
+    if(h.wind_850_dir!==undefined&&h.wind_850_kt>0){
+      const x=X(i);
+      const y=YWind(h.wind_850_kt);
+      const dir=h.wind_850_dir;
+      // Arrow pointing in wind direction (0=N, 90=E, etc.)
+      const rad=(dir-90)*Math.PI/180;
+      const len=8;
+      const x2=x+len*Math.cos(rad);
+      const y2=y+len*Math.sin(rad);
+      o+=`<line x1="${x}" y1="${y}" x2="${x2}" y2="${y2}" stroke="var(--y)" stroke-width="2" opacity=".9"/>`;
+      // Arrowhead
+      const headLen=4;
+      const angle1=rad+2.5;
+      const angle2=rad-2.5;
+      o+=`<line x1="${x2}" y1="${y2}" x2="${x2+headLen*Math.cos(angle1)}" y2="${y2+headLen*Math.sin(angle1)}" stroke="var(--y)" stroke-width="2" opacity=".9"/>`;
+      o+=`<line x1="${x2}" y1="${y2}" x2="${x2+headLen*Math.cos(angle2)}" y2="${y2+headLen*Math.sin(angle2)}" stroke="var(--y)" stroke-width="2" opacity=".9"/>`;
+    }
   });
   
   // Wind axis labels (right side)
@@ -590,8 +609,8 @@ function updateProfileChart(day){
   o+=`<text x="${m.l+18}" y="${m.t-14}" style="fill:var(--ink);font-size:12px">Thermal top</text>`;
   o+=`<rect x="${m.l+100}" y="${m.t-20}" width="12" height="3" fill="var(--mut)" stroke-dasharray="4 3"/>`;
   o+=`<text x="${m.l+118}" y="${m.t-14}" style="fill:var(--ink);font-size:12px">Cloud base</text>`;
-  o+=`<rect x="${m.l+200}" y="${m.t-22}" width="12" height="8" fill="var(--y)" opacity=".6"/>`;
-  o+=`<text x="${m.l+218}" y="${m.t-14}" style="fill:var(--ink);font-size:12px">Wind (kt)</text>`;
+  o+=`<line x1="${m.l+200}" y1="${m.t-18}" x2="${m.l+212}" y2="${m.t-18}" stroke="var(--y)" stroke-width="2"/>`;
+  o+=`<text x="${m.l+218}" y="${m.t-14}" style="fill:var(--ink);font-size:12px">Surface wind (kt)</text>`;
   
   svg.innerHTML=o;
 }

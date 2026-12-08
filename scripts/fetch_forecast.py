@@ -329,6 +329,7 @@ def compute_day(site: dict, date_str: str, daily: dict, hourly: dict) -> Optiona
                     usable_top_hour = round(dry_top_hour_m * FT_PER_M)
             
             w850 = hourly.get('wind_speed_850hPa', [])[i] if i < len(hourly.get('wind_speed_850hPa', [])) else None
+            w850_dir = hourly.get('wind_direction_850hPa', [])[i] if i < len(hourly.get('wind_direction_850hPa', [])) else None
             hc = hourly.get('cloud_cover_high', [])[i] if i < len(hourly.get('cloud_cover_high', [])) else None
             
             hourly_strip.append({
@@ -337,6 +338,7 @@ def compute_day(site: dict, date_str: str, daily: dict, hourly: dict) -> Optiona
                 'usable_top_ft_agl': usable_top_hour,
                 'cloud_base_ft_agl': cloud_base_hour,
                 'wind_850_kt': round(w850) if w850 is not None else None,
+                'wind_850_dir': round(w850_dir) if w850_dir is not None else None,
                 'high_cloud_pct': round(hc) if hc is not None else None,
             })
     
