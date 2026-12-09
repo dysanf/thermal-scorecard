@@ -9,6 +9,31 @@ cd "${SCORECARD_DIR:-/opt/thermal-scorecard}"
 PY="${SCORECARD_PY:-/opt/rasp-point-venv/bin/python}"
 
 git pull -q --rebase origin main
+
+# Map frames go to the rasp-map branch as a single force-pushed commit, so the
+# repo does not grow by a few MB every day. The page reads them from
+# raw.githubusercontent.com. A failure here does not stop the point data.
+publish_map() {
+    # Called with "||", so set -e does not apply here: chain every step explicitly.
+    local map_dir="${RASP_MAP_DIR:-/var/tmp/rasp-map}"
+    local remote
+    remote="$(git remote get-url origin)" || return 1
+    rm -rf "${map_dir}" &&
+        "${PY}" scripts/rasp_map.py --results "${RASP_RESULTS:-/tmp/results}" \
+            --glob "${RASP_GLOB:-latest_UTAH_*}" --out "${map_dir}" &&
+        test -f "${map_dir}/index.json" || return 1
+    (
+        cd "${map_dir}" &&
+            git init -q -b rasp-map &&
+            git add -A &&
+            git -c user.name="RASP server" -c user.email="rasp-server@users.noreply.github.com" \
+                commit -q -m "RASP map frames - $(date -u +'%Y-%m-%d %H:%M UTC')" &&
+            git push -q -f "${remote}" rasp-map
+    ) || return 1
+    echo "pushed rasp-map branch"
+}
+publish_map || echo "map publish failed" >&2
+
 "${PY}" scripts/rasp_extract.py --results "${RASP_RESULTS:-/tmp/results}" --glob "${RASP_GLOB:-latest_UTAH_*}"
 git add docs/data/rasp_points.json
 if git diff --cached --quiet; then

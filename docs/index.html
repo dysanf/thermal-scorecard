@@ -95,6 +95,14 @@ code{font-size:14px;overflow-wrap:anywhere}
 .rasp2 .fig{min-height:420px}
 .hourctl{max-width:560px;margin:16px auto 0;text-align:center}
 .hourctl .ctl{margin-bottom:4px;text-align:left}
+.mapbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.mapsel{font:600 15px Barlow,sans-serif;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.mapctl{flex:1 1 260px;max-width:420px;margin:0}
+#raspMap{height:540px;border-radius:12px;border:1px solid var(--line);background:var(--panel)}
+.maplegend{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:13px;color:var(--mut)}
+.maplegend .bar{flex:0 1 320px;height:12px;border-radius:6px}
+.maplabel{font:600 12px Barlow,sans-serif;padding:1px 6px}
+#raspMap .leaflet-tile-pane{filter:grayscale(1) contrast(1.05)} /* keep colour for the forecast only */
 .alert{background:var(--panel);border:1px solid var(--y);border-radius:10px;padding:12px 16px;margin:16px 0;color:var(--ink)}
 .alert.error{border-color:var(--r)}
 .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px}
@@ -112,9 +120,10 @@ code{font-size:14px;overflow-wrap:anywhere}
 .modal-body code{background:var(--panel);padding:2px 6px;border-radius:4px;font-size:14px}
 .modal-body strong{font-weight:600}
 @media(max-width:900px){.top .wrap,.temp,.rasp2{grid-template-columns:minmax(0,1fr)}.rasp2>div+div{margin-top:28px}.row{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}.row .nm{grid-column:1/-1}.foot{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.rasp2>div:first-child .fig{min-height:300px}.row{grid-template-columns:minmax(0,1fr)}.kgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.fig{min-height:280px}}
+@media(max-width:600px){#raspMap{height:400px}.rasp2>div:first-child .fig{min-height:300px}.row{grid-template-columns:minmax(0,1fr)}.kgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.fig{min-height:280px}}
 @media(prefers-reduced-motion:reduce){.tally span{transition:none}}
 </style>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous">
 </head>
 <body>
 <header class="band top"><div class="wrap">
@@ -268,12 +277,26 @@ code{font-size:14px;overflow-wrap:anywhere}
   <p class="note" style="margin-top:14px">Opens with a sample post-cold-front spring day. The thresholds are typical values: adjust climb rate, thermal tops and temperature range to what's normal where you fly.</p>
 </div></main>
 
+<section class="band" id="mapSection" style="border-top:1px solid var(--line)"><div class="wrap">
+  <h2>RASP map</h2>
+  <p class="sub" id="mapSub">The RASP 4 km model across northern and central Utah for the selected day. Tap the map for the value at a point.</p>
+  <div class="mapbar">
+    <label for="mapParam" class="note">Show</label>
+    <select id="mapParam" class="mapsel"></select>
+    <div class="ctl mapctl"><label for="mapHour">Hour <output id="mapHourO"></output></label><input type="range" id="mapHour" min="0" max="10" step="1" value="5"></div>
+  </div>
+  <div id="raspMap" role="region" aria-label="Map of the RASP forecast"></div>
+  <div class="maplegend" id="mapLegend"></div>
+</div></section>
+
+
 <footer class="band" style="border-top:1px solid var(--line)"><div class="wrap foot">
   <div><h3>Always check</h3><ul><li>Thunderstorm and gust-front risk</li><li>Density altitude</li><li>Airspace ceilings</li><li>Outlanding fields along the route</li><li>Surface wind for landing</li></ul></div>
   <div><h3>Sources</h3><ul><li>Skew-T sounding: lapse rate, K index, TI, trigger temperature</li><li>RASP, SkySight, TopMeteo</li><li>Forecast low and high, TAF/METAR</li><li>Open-Meteo forecast API</li></ul></div>
   <div><h3>Morning signs</h3><ul><li>Early cumulus forming crisply</li><li>Dust devils</li><li>Soaring birds</li><li>First gliders climbing well</li></ul></div>
 </div></footer>
 
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous"></script>
 <script>
 {
 const C={g:'var(--g)',y:'var(--y)',r:'var(--r)'};
@@ -514,6 +537,7 @@ function loadDay(dayIndex){
   // Update profile chart
   updateProfileChart(day);
   updateRasp(day);
+  updateMap(day);
   
   // Clear overrides for new day
   overrides={};
@@ -694,6 +718,97 @@ function drawSounding(){
 $('sndHour').addEventListener('input',e=>{sndIdx=+e.target.value;drawRasp()});
 let raspResize;
 window.addEventListener('resize',()=>{clearTimeout(raspResize);raspResize=setTimeout(drawRasp,150)});
+
+// ---- RASP map (data from the rasp-map branch, updated by the RASP server each morning) ----
+const MAP_BASE=new URLSearchParams(location.search).get('mapbase')||'https://raw.githubusercontent.com/dysanf/thermal-scorecard/rasp-map/';
+const RAMP=['#30123b','#4145ab','#4675ed','#39a2fc','#1bcfd4','#24eca6','#61fc6c','#a4fc3b','#d1e834','#f3c63a','#fe9b2d','#f36315','#d93806','#b11901','#7a0403'];
+const rampRGB=RAMP.map(h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)));
+const LF=()=>window.L; // the page's own global L (rating colours) hides Leaflet's
+let mapIndex=null,leaf=null,overlay=null,mapVals=null,mapDate=null,mapReq=0;
+const mercY=lat=>Math.log(Math.tan(Math.PI/4+lat*Math.PI/360));
+const colorAt=f=>{const x=Math.max(0,Math.min(1,f))*(rampRGB.length-1),i=Math.min(Math.floor(x),rampRGB.length-2),t=x-i;return rampRGB[i].map((c,k)=>Math.round(c+(rampRGB[i+1][k]-c)*t))};
+
+function initMap(){
+  if(leaf||!window.L)return;
+  leaf=LF().map('raspMap',{scrollWheelZoom:false,zoomSnap:.5}).setView([40.2,-111.6],7);
+  LF().tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:15,attribution:'Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, SRTM | Style © <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA) | Forecast: RASP'}).addTo(leaf);
+  leaf.on('click',e=>{
+    if(!mapVals||!mapIndex)return;
+    const [[s,w],[n,e2]]=mapIndex.bounds,W=mapIndex.width,H=mapIndex.height;
+    const x=Math.floor((e.latlng.lng-w)/(e2-w)*W),y=Math.floor((mercY(n)-mercY(e.latlng.lat))/(mercY(n)-mercY(s))*H);
+    const p=mapIndex.params[$('mapParam').value];
+    let txt='Outside the model area';
+    if(x>=0&&y>=0&&x<W&&y<H){const v=mapVals[y*W+x];txt=Number.isNaN(v)?(p.unit==='ft MSL'&&$('mapParam').value==='zsfclclmask'?'No cumulus expected':'No data'):`${p.name}: ${Math.round(v).toLocaleString('en-US')} ${p.unit}`}
+    LF().popup().setLatLng(e.latlng).setContent(txt).openOn(leaf);
+  });
+}
+
+function loadMapIndex(){
+  return fetch(MAP_BASE+'index.json?ts='+Date.now()).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(ix=>{
+    mapIndex=ix;
+    $('mapParam').innerHTML=Object.entries(ix.params).map(([k,p])=>`<option value="${k}">${p.name} (${p.unit})</option>`).join('');
+    initMap();
+    if(!leaf)return;
+    const [[s,w],[n,e]]=ix.bounds;
+    overlay=LF().imageOverlay('data:,',[[s,w],[n,e]],{opacity:.7,interactive:false}).addTo(leaf);
+    (ix.points||[]).forEach(pt=>LF().circleMarker([pt.lat,pt.lon],{radius:5,color:'#fff',weight:2,fillColor:'#13202f',fillOpacity:1}).bindTooltip(pt.name,{permanent:true,direction:'right',offset:[6,0],className:'maplabel'}).addTo(leaf));
+  });
+}
+
+function updateMap(day){
+  mapDate=day&&day.date;
+  if(!mapIndex){
+    loadMapIndex().then(()=>updateMap(currentSite&&currentSite.days[currentDay])).catch(err=>{
+      console.warn('RASP map unavailable:',err);
+      $('mapSub').textContent='The RASP map is not available right now.';
+      $('raspMap').style.display='none';
+    });
+    return;
+  }
+  const d=mapIndex.days[mapDate];
+  if(!d){
+    $('mapSub').textContent='The RASP map covers the first five days. This day has no RASP map.';
+    $('raspMap').style.visibility='hidden';$('mapLegend').innerHTML='';
+    return;
+  }
+  $('raspMap').style.visibility='';
+  $('mapSub').textContent='The RASP 4 km model across northern and central Utah for the selected day. Tap the map for the value at a point.';
+  const sl=$('mapHour');sl.max=d.hours.length-1;
+  if(+sl.value>d.hours.length-1)sl.value=d.hours.indexOf('13:00')>=0?d.hours.indexOf('13:00'):0;
+  leaf&&leaf.invalidateSize();
+  drawMapFrame();
+}
+
+function drawMapFrame(){
+  if(!mapIndex||!leaf)return;
+  const d=mapIndex.days[mapDate];if(!d)return;
+  const param=$('mapParam').value,p=mapIndex.params[param],hr=d.hours[+$('mapHour').value];
+  $('mapHourO').textContent=hr;
+  const req=++mapReq,img=new Image();
+  img.crossOrigin='anonymous';
+  img.onload=()=>{
+    if(req!==mapReq)return; // a newer frame was requested
+    const W=mapIndex.width,H=mapIndex.height,c=document.createElement('canvas');c.width=W;c.height=H;
+    const g=c.getContext('2d');g.drawImage(img,0,0);
+    const src=g.getImageData(0,0,W,H),dst=g.createImageData(W,H);
+    mapVals=new Float32Array(W*H);
+    for(let k=0;k<W*H;k++){
+      const q=src.data[k*4];
+      if(q===0){mapVals[k]=NaN;continue}
+      const f=(q-1)/254;mapVals[k]=p.min+f*(p.max-p.min);
+      const [r,gg,b]=colorAt(f);dst.data[k*4]=r;dst.data[k*4+1]=gg;dst.data[k*4+2]=b;dst.data[k*4+3]=255;
+    }
+    g.putImageData(dst,0,0);
+    overlay.setUrl(c.toDataURL());
+  };
+  img.onerror=()=>{if(req===mapReq){overlay.setUrl('data:,');mapVals=null}};
+  img.src=`${MAP_BASE}${mapDate}/${param}_${hr.replace(':','')}.png?v=${encodeURIComponent(mapIndex.generated_utc)}`;
+  const fmt=v=>Math.round(v).toLocaleString('en-US');
+  $('mapLegend').innerHTML=`<span>${fmt(p.min)}</span><span class="bar" style="background:linear-gradient(90deg,${RAMP.join(',')})"></span><span>${fmt(p.max)}+ ${p.unit}</span>`;
+}
+
+$('mapParam').addEventListener('change',drawMapFrame);
+$('mapHour').addEventListener('input',drawMapFrame);
 
 function updateProfileChart(day){
   const svg=$('profileChart');

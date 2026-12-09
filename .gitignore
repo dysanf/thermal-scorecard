@@ -2,3 +2,5 @@ __pycache__/
 *.pyc
 .pytest_cache/
 .DS_Store
+# local copy of the rasp-map branch for testing (?mapbase=rasp-map-local/)
+docs/rasp-map-local/
