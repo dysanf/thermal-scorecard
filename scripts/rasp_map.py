@@ -28,12 +28,21 @@ from PIL import Image
 from pyproj import Transformer
 
 # Parameter -> display info and the fixed range used for 8-bit quantisation.
+# scale 'diverging': centred on zero (sink vs lift). daily: one map per day, not per hour.
 PARAMS = {
     'hglider': {'name': 'Thermalling height', 'unit': 'ft MSL', 'min': 4000, 'max': 18000},
     'wstar': {'name': 'Thermal strength (W*)', 'unit': 'ft/min', 'min': 0, 'max': 1000},
+    'hbl': {'name': 'Top of mixing (BL top)', 'unit': 'ft MSL', 'min': 4000, 'max': 18000},
     'zsfclclmask': {'name': 'Cumulus cloud base', 'unit': 'ft MSL', 'min': 4000, 'max': 20000},
+    'wblmaxmin': {'name': 'Convergence and sink (strongest up/down motion)', 'unit': 'ft/min',
+                  'min': -500, 'max': 500, 'scale': 'diverging'},
+    'sfcsunpct': {'name': 'Sunshine at the ground', 'unit': '%', 'min': 0, 'max': 100},
+    'cape': {'name': 'Storm energy (CAPE)', 'unit': 'J/kg', 'min': 0, 'max': 2500},
     'blwindspd': {'name': 'Wind in the mixed layer', 'unit': 'kt', 'min': 0, 'max': 40},
+    'pfd_tot': {'name': 'Potential flight distance (Discus, whole day)', 'unit': 'mi',
+                'min': 0, 'max': 500, 'daily': True},
 }
+MISSING = -999.0  # RASP's no-data value in some fields (e.g. sfcsunpct)
 HOURS = [f'{h:02d}00' for h in range(8, 19)]  # 08:00-18:00 local
 WIDTH = 288  # output pixels across; height follows from the Mercator extent
 EARTH_R = 6370000.0  # WRF's spherical earth
@@ -48,7 +57,9 @@ def read_data_grid(path: str) -> tuple[np.ndarray, int, int, int]:
     for ln in lines[4:]:
         if ln.strip():
             rows.append([float(x) if re.match(r'^-?[\d.]+(e[-+]?\d+)?$', x) else math.nan for x in ln.split()])
-    return np.array(rows, dtype=np.float32), int(m.group(1)), int(m.group(2)), int(m.group(3))
+    grid = np.array(rows, dtype=np.float32)
+    grid[grid <= MISSING] = np.nan
+    return grid, int(m.group(1)), int(m.group(2)), int(m.group(3))
 
 
 def lambert_index(ds, out_lat: np.ndarray, out_lon: np.ndarray, shape: tuple) -> tuple[np.ndarray, np.ndarray]:
@@ -140,25 +151,35 @@ def main():
             index.update({'bounds': bounds, 'width': WIDTH, 'height': height})
         jj, ii = mapping
         inside = ii >= 0
-        date_str, hours = None, []
+
+        def write_frame(path, info, name):
+            grid, y, mo, d = read_data_grid(path)
+            date = f'{y:04d}-{mo:02d}-{d:02d}'
+            vals = np.full(jj.shape, np.nan, dtype=np.float32)
+            vals[inside] = grid[jj[inside], ii[inside]]
+            (out / date).mkdir(exist_ok=True)
+            Image.fromarray(quantise(vals, info['min'], info['max']), mode='L').save(
+                out / date / name, optimize=True)
+            return date
+
+        date_str, hours, daily = None, [], []
         for hhmm in HOURS:
             frame_ok = False
             for param, info in PARAMS.items():
                 path = os.path.join(day_dir, f'{param}.curr.{hhmm}lst.d2.data')
-                if not os.path.exists(path):
+                if info.get('daily') or not os.path.exists(path):
                     continue
-                grid, y, mo, d = read_data_grid(path)
-                date_str = f'{y:04d}-{mo:02d}-{d:02d}'
-                vals = np.full(jj.shape, np.nan, dtype=np.float32)
-                vals[inside] = grid[jj[inside], ii[inside]]
-                (out / date_str).mkdir(exist_ok=True)
-                Image.fromarray(quantise(vals, info['min'], info['max']), mode='L').save(
-                    out / date_str / f'{param}_{hhmm}.png', optimize=True)
+                date_str = write_frame(path, info, f'{param}_{hhmm}.png')
                 frame_ok = True
             if frame_ok:
                 hours.append(f'{hhmm[:2]}:{hhmm[2:]}')
-        if date_str and hours:
-            index['days'][date_str] = {'hours': hours}
+        for param, info in PARAMS.items():
+            path = os.path.join(day_dir, f'{param}.data')
+            if info.get('daily') and os.path.exists(path):
+                date_str = write_frame(path, info, f'{param}.png')
+                daily.append(param)
+        if date_str and (hours or daily):
+            index['days'][date_str] = {'hours': hours, 'daily': daily}
     (out / 'index.json').write_text(json.dumps(index, separators=(',', ':')))
     n = sum(1 for _ in out.rglob('*.png'))
     print(f'Wrote {out}: {len(index["days"])} day(s), {n} frame(s)')

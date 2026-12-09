@@ -723,10 +723,14 @@ window.addEventListener('resize',()=>{clearTimeout(raspResize);raspResize=setTim
 const MAP_BASE=new URLSearchParams(location.search).get('mapbase')||'https://raw.githubusercontent.com/dysanf/thermal-scorecard/rasp-map/';
 const RAMP=['#30123b','#4145ab','#4675ed','#39a2fc','#1bcfd4','#24eca6','#61fc6c','#a4fc3b','#d1e834','#f3c63a','#fe9b2d','#f36315','#d93806','#b11901','#7a0403'];
 const rampRGB=RAMP.map(h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)));
+// Diverging (sink blue, lift red); near zero fades out so the terrain shows through
+const DIV=['#2166ac','#67a9cf','#d1e5f0','#f7f7f7','#fddbc7','#ef8a62','#b2182b'];
+const divRGB=DIV.map(h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)));
 const LF=()=>window.L; // the page's own global L (rating colours) hides Leaflet's
 let mapIndex=null,leaf=null,overlay=null,mapVals=null,mapDate=null,mapReq=0;
 const mercY=lat=>Math.log(Math.tan(Math.PI/4+lat*Math.PI/360));
-const colorAt=f=>{const x=Math.max(0,Math.min(1,f))*(rampRGB.length-1),i=Math.min(Math.floor(x),rampRGB.length-2),t=x-i;return rampRGB[i].map((c,k)=>Math.round(c+(rampRGB[i+1][k]-c)*t))};
+const interp=(stops,f)=>{const x=Math.max(0,Math.min(1,f))*(stops.length-1),i=Math.min(Math.floor(x),stops.length-2),t=x-i;return stops[i].map((c,k)=>Math.round(c+(stops[i+1][k]-c)*t))};
+const colorAt=f=>interp(rampRGB,f);
 
 function initMap(){
   if(leaf||!window.L)return;
@@ -738,7 +742,10 @@ function initMap(){
     const x=Math.floor((e.latlng.lng-w)/(e2-w)*W),y=Math.floor((mercY(n)-mercY(e.latlng.lat))/(mercY(n)-mercY(s))*H);
     const p=mapIndex.params[$('mapParam').value];
     let txt='Outside the model area';
-    if(x>=0&&y>=0&&x<W&&y<H){const v=mapVals[y*W+x];txt=Number.isNaN(v)?(p.unit==='ft MSL'&&$('mapParam').value==='zsfclclmask'?'No cumulus expected':'No data'):`${p.name}: ${Math.round(v).toLocaleString('en-US')} ${p.unit}`}
+    if(x>=0&&y>=0&&x<W&&y<H){const v=mapVals[y*W+x];
+      if(Number.isNaN(v))txt=$('mapParam').value==='zsfclclmask'?'No cumulus expected':'No data';
+      else if(p.scale==='diverging')txt=`${p.name}: ${v>0?'+':''}${Math.round(v)} ${p.unit} (${v>=0?'up':'down'})`;
+      else txt=`${p.name}: ${Math.round(v).toLocaleString('en-US')} ${p.unit}`}
     LF().popup().setLatLng(e.latlng).setContent(txt).openOn(leaf);
   });
 }
@@ -783,7 +790,11 @@ function drawMapFrame(){
   if(!mapIndex||!leaf)return;
   const d=mapIndex.days[mapDate];if(!d)return;
   const param=$('mapParam').value,p=mapIndex.params[param],hr=d.hours[+$('mapHour').value];
-  $('mapHourO').textContent=hr;
+  const daily=!!p.daily;
+  $('mapHour').disabled=daily;
+  $('mapHourO').textContent=daily?'Whole day':hr;
+  if(daily&&!(d.daily||[]).includes(param)){overlay.setUrl('data:,');mapVals=null;$('mapLegend').innerHTML='<span>No map for this day</span>';return}
+  const div=p.scale==='diverging';
   const req=++mapReq,img=new Image();
   img.crossOrigin='anonymous';
   img.onload=()=>{
@@ -796,15 +807,18 @@ function drawMapFrame(){
       const q=src.data[k*4];
       if(q===0){mapVals[k]=NaN;continue}
       const f=(q-1)/254;mapVals[k]=p.min+f*(p.max-p.min);
-      const [r,gg,b]=colorAt(f);dst.data[k*4]=r;dst.data[k*4+1]=gg;dst.data[k*4+2]=b;dst.data[k*4+3]=255;
+      const [r,gg,b]=div?interp(divRGB,f):colorAt(f);dst.data[k*4]=r;dst.data[k*4+1]=gg;dst.data[k*4+2]=b;
+      dst.data[k*4+3]=div?Math.round(255*Math.min(1,Math.abs(f-.5)*4)):255;
     }
     g.putImageData(dst,0,0);
     overlay.setUrl(c.toDataURL());
   };
   img.onerror=()=>{if(req===mapReq){overlay.setUrl('data:,');mapVals=null}};
-  img.src=`${MAP_BASE}${mapDate}/${param}_${hr.replace(':','')}.png?v=${encodeURIComponent(mapIndex.generated_utc)}`;
+  img.src=`${MAP_BASE}${mapDate}/${daily?param:param+'_'+hr.replace(':','')}.png?v=${encodeURIComponent(mapIndex.generated_utc)}`;
   const fmt=v=>Math.round(v).toLocaleString('en-US');
-  $('mapLegend').innerHTML=`<span>${fmt(p.min)}</span><span class="bar" style="background:linear-gradient(90deg,${RAMP.join(',')})"></span><span>${fmt(p.max)}+ ${p.unit}</span>`;
+  $('mapLegend').innerHTML=div
+    ?`<span>${fmt(p.min)} sink</span><span class="bar" style="background:linear-gradient(90deg,${DIV.join(',')})"></span><span>+${fmt(p.max)} lift ${p.unit}</span>`
+    :`<span>${fmt(p.min)}</span><span class="bar" style="background:linear-gradient(90deg,${RAMP.join(',')})"></span><span>${fmt(p.max)}+ ${p.unit}</span>`;
 }
 
 $('mapParam').addEventListener('change',drawMapFrame);
