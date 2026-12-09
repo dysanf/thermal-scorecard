@@ -23,6 +23,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          ref: main  # latest main, not the triggering commit: runs queue behind each other
       
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -59,7 +61,8 @@ jobs:
           git config user.email "forecast-bot@users.noreply.github.com"
           git add docs/data/forecast.json
           git commit -m "Update forecast data - $(date -u +'%Y-%m-%d %H:%M UTC')"
-          git pull --rebase origin main
+          # forecast.json is regenerated from scratch, so on a clash keep this run's copy
+          git pull --rebase -X theirs origin main
           git push
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
