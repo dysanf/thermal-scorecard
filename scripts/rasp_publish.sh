@@ -8,7 +8,12 @@ set -euo pipefail
 cd "${SCORECARD_DIR:-/opt/thermal-scorecard}"
 PY="${SCORECARD_PY:-/opt/rasp-point-venv/bin/python}"
 
-git pull -q --rebase origin main
+# Pull first, then restart this script so the rest runs from the updated file
+# (bash reads a script as it goes, so it must not change underneath a run).
+if [ -z "${RASP_PUBLISH_PULLED:-}" ]; then
+    git pull -q --rebase origin main
+    RASP_PUBLISH_PULLED=1 exec "$(pwd)/scripts/rasp_publish.sh" "$@"
+fi
 
 # Map frames go to the rasp-map branch as a single force-pushed commit, so the
 # repo does not grow by a few MB every day. The page reads them from
