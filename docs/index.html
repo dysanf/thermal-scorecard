@@ -88,6 +88,7 @@ code{font-size:14px;overflow-wrap:anywhere}
 .btn:disabled{opacity:.5;cursor:default}
 .btn .src{display:block;font:500 10px Barlow,sans-serif;letter-spacing:.04em;opacity:.75;margin-top:-2px}
 .note{color:var(--mut);font-size:14px}
+.rasp2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
 .alert{background:var(--panel);border:1px solid var(--y);border-radius:10px;padding:12px 16px;margin:16px 0;color:var(--ink)}
 .alert.error{border-color:var(--r)}
 .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px}
@@ -104,7 +105,7 @@ code{font-size:14px;overflow-wrap:anywhere}
 .modal-body li{margin:6px 0;line-height:1.5}
 .modal-body code{background:var(--panel);padding:2px 6px;border-radius:4px;font-size:14px}
 .modal-body strong{font-weight:600}
-@media(max-width:900px){.top .wrap,.temp{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}.row .nm{grid-column:1/-1}.foot{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){.top .wrap,.temp,.rasp2{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}.row .nm{grid-column:1/-1}.foot{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.row{grid-template-columns:minmax(0,1fr)}.kgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.fig{min-height:280px}}
 @media(prefers-reduced-motion:reduce){.tally span{transition:none}}
 </style>
@@ -220,6 +221,24 @@ code{font-size:14px;overflow-wrap:anywhere}
     <div class="ctl"><label for="sr">Sunrise <output id="srO"></output><span class="edited" id="srEdited" style="display:none">edited</span></label><input type="range" id="sr" min="3" max="9.5" step="0.25" value="6.25"></div>
     <div class="ctl"><label for="ss">Sunset <output id="ssO"></output><span class="edited" id="ssEdited" style="display:none">edited</span></label><input type="range" id="ss" min="15.5" max="22.5" step="0.25" value="20"></div>
     <p class="note">Take the trigger temperature from the morning sounding: it's the surface temperature at which thermals reach a useful height. The curve puts the low at sunrise and the high about 2½ hours after solar noon. The soaring window only counts daylight hours.</p>
+  </div>
+</div></section>
+
+<section class="band" id="raspSection"><div class="wrap">
+  <h2>Model thermals (RASP)</h2>
+  <p class="sub" id="raspSub">From the RASP 4 km model at the grid point nearest the site.</p>
+  <div class="rasp2" id="raspBody">
+    <div>
+      <h3>Thermals through the day</h3>
+      <p class="sub">Blue: thermal top (top of the mixed layer). Dashed: cumulus cloud base. Both in feet above the field. Yellow bars: thermal strength (W*) in ft/min. Tap an hour to show its sounding.</p>
+      <div class="fig" style="min-height:300px"><svg id="raspTimeline" role="img" aria-label="Hour-by-hour model thermal top, cloud base and thermal strength"></svg></div>
+    </div>
+    <div>
+      <h3>Sounding <span id="sndTitle" class="note"></span></h3>
+      <p class="sub">Red: temperature. Green: dew point. The chart is skewed so a standard atmosphere stands upright. Dashed: a dry thermal rising from the surface; it tops out where it meets the red line. Wind on the right.</p>
+      <div class="fig" style="min-height:440px"><svg id="sndChart" role="img" aria-label="Model sounding: temperature and dew point by altitude with wind"></svg></div>
+      <div class="ctl" style="margin-top:8px"><label for="sndHour">Hour <output id="sndHourO"></output></label><input type="range" id="sndHour" min="0" max="15" step="1" value="0"></div>
+    </div>
   </div>
 </div></section>
 
@@ -353,7 +372,7 @@ const update=()=>{
  const kok=KF.every(([x])=>Number.isFinite(k[x]));
  sel.k=!kok?1:kv<20?0:kv<=30?1:2;
  KF.forEach(([x])=>{const el=$('k_'+x);if(document.activeElement!==el)el.value=k[x]});
- $('kVal').textContent=kok?kv:'–';$('kVal').style.color=C[L[sel.k]];
+ $('kVal').textContent=kok?Math.round(kv*10)/10:'–';$('kVal').style.color=C[L[sel.k]];
  $('kTxt').textContent=!kok?'Enter all five values':kv<20?'Low thunderstorm risk: good for crisp cumulus':kv<=30?'Isolated to scattered storms possible: watch for overdevelopment':'Storms likely: expect overdevelopment and spreadout';
  const sc=(v,cl,l)=>`<div class="stat" style="border-color:${C[L[cl]]}"><span class="big">${v}</span><small>${l}</small></div>`;
  const dl=st.ss-st.sr;
@@ -468,6 +487,7 @@ function loadDay(dayIndex){
   
   // Update profile chart
   updateProfileChart(day);
+  updateRasp(day);
   
   // Clear overrides for new day
   overrides={};
@@ -505,6 +525,147 @@ function updateHourlyStrip(day){
     </div>`;
   }).join('');
 }
+
+// ---- RASP model charts: thermal timeline and sounding ----
+let raspDay=null,sndIdx=0;
+const FT=3.28084;
+const card8=d=>d==null?'':['N','NE','E','SE','S','SW','W','NW'][Math.round(d/45)%8];
+const fmtFt=ft=>Math.round(ft).toLocaleString('en-US');
+// Cumulus base estimate from the surface temperature/dew point spread (~400 ft per °C).
+const lclFt=h=>(h.t_c!=null&&h.td_c!=null)?Math.max(0,(h.t_c-h.td_c)*400):null;
+
+function updateRasp(day){
+  raspDay=day&&day.rasp?day:null;
+  if(!raspDay){
+    $('raspSub').textContent='Model thermals come from the RASP 4 km model, which covers the first five days. This day uses Open-Meteo only.';
+    $('raspBody').style.display='none';
+    return;
+  }
+  $('raspBody').style.display='';
+  const c=day.gfs_cycle_utc?` Run from the ${day.gfs_cycle_utc.slice(11,13)}Z GFS on ${day.gfs_cycle_utc.slice(5,10)}.`:'';
+  $('raspSub').textContent='From the RASP 4 km model at the grid point nearest the site.'+c;
+  const hrs=raspDay.rasp.hours;
+  // Start on the hour with the highest thermal top.
+  sndIdx=hrs.reduce((b,h,i)=>(h.bl_top_ft_agl||0)>(hrs[b].bl_top_ft_agl||0)?i:b,0);
+  const sl=$('sndHour');sl.max=hrs.length-1;sl.value=sndIdx;
+  drawRasp();
+}
+
+function drawRasp(){
+  if(!raspDay)return;
+  drawTimeline();drawSounding();
+}
+
+function drawTimeline(){
+  const svg=$('raspTimeline'),hrs=raspDay.rasp.hours;
+  const W=svg.clientWidth||600,H=svg.clientHeight||300,m={l:52,r:58,t:26,b:34};
+  const lcl=hrs.map(lclFt);
+  const maxTop=Math.max(3000,...hrs.map(h=>h.bl_top_ft_agl||0));
+  const maxAlt=Math.ceil(maxTop*1.15/1000)*1000;
+  const maxW=Math.max(400,...hrs.map(h=>h.wstar_fpm||0));
+  const step=(W-m.l-m.r)/hrs.length;
+  const X=i=>m.l+step*(i+.5);
+  const Y=ft=>m.t+(maxAlt-Math.min(ft,maxAlt))/maxAlt*(H-m.t-m.b);
+  const YW=w=>m.t+(maxW-w)/maxW*(H-m.t-m.b);
+  let o='';
+  const gstep=maxAlt>9000?2000:1000;
+  for(let ft=0;ft<=maxAlt;ft+=gstep){
+    o+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(ft)}" y2="${Y(ft)}" stroke="var(--line)"/>`;
+    o+=`<text x="${m.l-6}" y="${Y(ft)+4}" text-anchor="end" style="fill:var(--mut);font-size:11px">${ft?fmtFt(ft):'Field'}</text>`;
+  }
+  for(let w=0;w<=maxW;w+=200)o+=`<text x="${W-m.r+6}" y="${YW(w)+4}" style="fill:var(--mut);font-size:11px">${w}</text>`;
+  o+=`<text x="${W-m.r+6}" y="${m.t-14}" style="fill:var(--mut);font-size:11px">ft/min</text>`;
+  o+=`<text x="${m.l-6}" y="${m.t-14}" text-anchor="end" style="fill:var(--mut);font-size:11px">ft AGL</text>`;
+  // Selected hour
+  o+=`<rect x="${X(sndIdx)-step/2}" y="${m.t}" width="${step}" height="${H-m.t-m.b}" fill="var(--sky)" opacity=".12"/>`;
+  // W* bars
+  hrs.forEach((h,i)=>{const w=h.wstar_fpm;if(w)o+=`<rect x="${X(i)-step*.3}" y="${YW(w)}" width="${step*.6}" height="${YW(0)-YW(w)}" fill="var(--sun)" opacity=".75" rx="2"/>`});
+  // Thermal top area
+  const top=hrs.map((h,i)=>`${X(i)},${Y(h.bl_top_ft_agl||0)}`);
+  o+=`<path d="M${X(0)},${Y(0)}L${top.join('L')}L${X(hrs.length-1)},${Y(0)}Z" fill="var(--sky)" opacity=".22"/>`;
+  o+=`<path d="M${top.join('L')}" fill="none" stroke="var(--sky)" stroke-width="2.5"/>`;
+  // Cloud base, drawn only where it is within the chart; cloud mark where thermals reach it
+  let seg='';
+  lcl.forEach((b,i)=>{if(b==null||b>maxAlt){seg+=' ';return}seg+=(seg===''||seg.endsWith(' ')?'M':'L')+X(i)+','+Y(b)});
+  o+=`<path d="${seg.replace(/ /g,'')}" fill="none" stroke="var(--mut)" stroke-width="2" stroke-dasharray="5 4"/>`;
+  hrs.forEach((h,i)=>{const b=lcl[i];if(b!=null&&b<=maxAlt&&(h.bl_top_ft_agl||0)>=b)o+=`<text x="${X(i)}" y="${Y(b)-6}" text-anchor="middle" style="font-size:13px">☁</text>`});
+  // Hours + tap targets with tooltips
+  hrs.forEach((h,i)=>{
+    if(i%2===0)o+=`<text x="${X(i)}" y="${H-m.b+18}" text-anchor="middle" style="fill:var(--mut);font-size:11px">${h.time.slice(0,2)}</text>`;
+    const tip=`${h.time}: thermal top ${fmtFt(h.bl_top_ft_agl||0)} ft AGL, W* ${h.wstar_fpm??'–'} ft/min, cloud base ~${lcl[i]==null?'–':fmtFt(lcl[i])} ft AGL, 850 hPa wind ${card8(h.wind_850_dir)} ${Math.round(h.wind_850_kt)} kt`;
+    o+=`<rect class="hit" data-i="${i}" x="${X(i)-step/2}" y="${m.t}" width="${step}" height="${H-m.t-m.b}" fill="transparent" style="cursor:pointer"><title>${tip}</title></rect>`;
+  });
+  svg.innerHTML=o;
+  svg.querySelectorAll('.hit').forEach(r=>r.addEventListener('click',()=>{sndIdx=+r.dataset.i;$('sndHour').value=sndIdx;drawRasp()}));
+}
+
+function drawSounding(){
+  const svg=$('sndChart'),h=raspDay.rasp.hours[sndIdx];
+  const rows=(raspDay.rasp.soundings||{})[h.time]||[];
+  $('sndHourO').textContent=h.time;
+  $('sndTitle').textContent=`${h.time} at the site`;
+  if(rows.length<3){svg.innerHTML='<text x="50%" y="50%" text-anchor="middle" style="fill:var(--mut)">No sounding for this hour</text>';return}
+  const W=svg.clientWidth||600,H=svg.clientHeight||440,m={l:56,r:92,t:26,b:34};
+  const sfcFt=rows[0][0]*FT,lo=Math.floor(sfcFt/1000)*1000,hi=18000;
+  const SKEW=6.5/1000/FT; // °C per ft: a standard atmosphere stands upright
+  const sk=(t,ft)=>t+SKEW*(ft-sfcFt);
+  const inRange=rows.filter(r=>r[0]*FT<=hi);
+  const tSfc=rows[0][1];
+  // Dry parcel from the surface; its top is where it first becomes cooler than the air.
+  const parcel=ft=>tSfc-9.8/1000/FT*(ft-sfcFt);
+  let dryTop=null;
+  for(let k=1;k<rows.length;k++){
+    const [z0,t0]=rows[k-1],[z1,t1]=rows[k];
+    const d0=parcel(z0*FT)-t0,d1=parcel(z1*FT)-t1;
+    if(d0>=0&&d1<0){dryTop=(z0+(z1-z0)*d0/(d0-d1))*FT;break}
+  }
+  const xs=inRange.flatMap(r=>[sk(r[1],r[0]*FT),sk(r[2],r[0]*FT)]);
+  let xmin=Math.floor((Math.min(...xs)-3)/5)*5,xmax=Math.ceil((Math.max(...xs,tSfc)+6)/5)*5;
+  if(xmax-xmin<30)xmin=xmax-30;
+  const X=t=>m.l+(t-xmin)/(xmax-xmin)*(W-m.l-m.r);
+  const Y=ft=>m.t+(hi-ft)/(hi-lo)*(H-m.t-m.b);
+  const XY=(t,ft)=>`${X(sk(t,ft))},${Y(ft)}`;
+  let o=`<defs><clipPath id="sndClip"><rect x="${m.l}" y="${m.t}" width="${W-m.l-m.r}" height="${H-m.t-m.b}"/></clipPath></defs>`;
+  // Altitude grid
+  for(let ft=Math.ceil(lo/2000)*2000;ft<=hi;ft+=2000){
+    o+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(ft)}" y2="${Y(ft)}" stroke="var(--line)"/>`;
+    o+=`<text x="${m.l-6}" y="${Y(ft)+4}" text-anchor="end" style="fill:var(--mut);font-size:11px">${fmtFt(ft)}</text>`;
+  }
+  o+=`<text x="${m.l-6}" y="${m.t-14}" text-anchor="end" style="fill:var(--mut);font-size:11px">ft MSL</text>`;
+  // Skewed isotherms every 10 °C
+  let g='';
+  for(let t=-80;t<=50;t+=10){
+    g+=`<line x1="${X(sk(t,lo))}" y1="${Y(lo)}" x2="${X(sk(t,hi))}" y2="${Y(hi)}" stroke="var(--line)" stroke-dasharray="${t===0?'':'2 4'}"/>`;
+    const xb=X(sk(t,lo));if(xb>=m.l&&xb<=W-m.r)o+=`<text x="${xb}" y="${H-m.b+16}" text-anchor="middle" style="fill:var(--mut);font-size:11px">${t}°</text>`;
+  }
+  o+=`<g clip-path="url(#sndClip)">${g}`;
+  // Ground
+  o+=`<rect x="${m.l}" y="${Y(sfcFt)}" width="${W-m.l-m.r}" height="${Y(lo)-Y(sfcFt)}" fill="var(--night)"/>`;
+  // Thermal top (model) and dry thermal top
+  const bl=sfcFt+(h.bl_top_ft_agl||0);
+  if(h.bl_top_ft_agl>100)o+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(bl)}" y2="${Y(bl)}" stroke="var(--sky)" stroke-width="2"/>`;
+  // Temperature and dew point, then the dry parcel on top (in a mixed layer they overlap)
+  const line=(idx,col)=>`<path d="M${inRange.map(r=>XY(r[idx],r[0]*FT)).join('L')}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round"/>`;
+  o+=line(2,'var(--g)')+line(1,'var(--r)');
+  const pTop=dryTop||Math.min(hi,sfcFt+500);
+  o+=`<path d="M${XY(tSfc,sfcFt)}L${XY(parcel(pTop),pTop)}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="6 4" fill="none"/></g>`;
+  // Labels on the right: thermal tops, then wind every 2,000 ft
+  const lab=(ft,txt,col)=>`<text x="${W-m.r+6}" y="${Y(ft)+4}" style="fill:${col};font-size:11px;font-weight:600">${txt}</text>`;
+  if(h.bl_top_ft_agl>100)o+=lab(bl,`Top ${fmtFt(bl)}`,'var(--sky)');
+  if(dryTop&&Math.abs(Y(dryTop)-Y(bl))>12)o+=lab(dryTop,`Dry ${fmtFt(dryTop)}`,'var(--ink)');
+  for(let ft=Math.ceil((sfcFt+500)/2000)*2000;ft<=hi;ft+=2000){
+    let best=null;for(const r of rows){if(!best||Math.abs(r[0]*FT-ft)<Math.abs(best[0]*FT-ft))best=r}
+    if(!best||Math.abs(Y(ft)-Y(bl))<12||(dryTop&&Math.abs(Y(ft)-Y(dryTop))<12))continue;
+    o+=`<text x="${W-m.r+6}" y="${Y(ft)+4}" style="fill:var(--mut);font-size:11px">${card8(best[4])} ${best[3]} kt</text>`;
+  }
+  o+=lab(sfcFt,`Field ${fmtFt(sfcFt)}`,'var(--mut)');
+  svg.innerHTML=o;
+  svg.setAttribute('aria-label',`Model sounding at ${h.time}: surface ${tSfc}°C, thermal top ${fmtFt(bl)} ft MSL`+(dryTop?`, dry thermal top ${fmtFt(dryTop)} ft MSL`:''));
+}
+
+$('sndHour').addEventListener('input',e=>{sndIdx=+e.target.value;drawRasp()});
+let raspResize;
+window.addEventListener('resize',()=>{clearTimeout(raspResize);raspResize=setTimeout(drawRasp,150)});
 
 function updateProfileChart(day){
   const svg=$('profileChart');

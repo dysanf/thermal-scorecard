@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 
 sys.path.insert(0, 'scripts')
 
-from fetch_forecast import rasp_day_inputs, rasp_is_fresh, compute_day  # noqa: E402
+from fetch_forecast import rasp_day_inputs, rasp_is_fresh, compute_day, rasp_page_data  # noqa: E402
 
 DATE = '2026-12-09'
 Z_SFC = 1531
@@ -65,3 +65,15 @@ def test_freshness():
     assert rasp_is_fresh(make_rasp_day('2026-12-09T06:00Z'), now)
     assert not rasp_is_fresh(make_rasp_day('2026-12-07T06:00Z'), now)
     assert not rasp_is_fresh({'hours': []}, now)
+
+
+def test_page_data_keeps_timeline_and_soundings():
+    day = make_rasp_day()
+    day['soundings'] = {'12:00': [[1523, 4.0, -3.0, 3, 180], [2000, 1.0, -6.0, 10, 270]]}
+    page = rasp_page_data(day)
+    assert page['hours'][3] == {
+        'time': '12:00', 't_c': 4.0, 'td_c': -3.0, 'bl_top_ft_agl': 1000, 'wstar_fpm': 100,
+        'low_cloud_pct': 10, 'wind_850_kt': 5.0, 'wind_850_dir': 200,
+        'wind_700_kt': 20.0, 'wind_700_dir': 320,
+    }
+    assert page['soundings']['12:00'][1] == [2000, 1.0, -6.0, 10, 270]

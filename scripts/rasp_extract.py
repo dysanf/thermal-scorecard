@@ -30,6 +30,7 @@ KT_PER_MS = 1.943844
 FT_PER_M = 3.28084
 LEVELS_HPA = (850, 700, 500)
 TOP_HPA = 300  # ignore model levels above this
+SOUNDING_TOP_M = 6500  # ~21,000 ft MSL: enough for the page's sounding chart
 RASP_FIELDS = {  # RASP .data parameter -> output key
     'cfracl': 'low_cloud_pct',
     'cfrach': 'high_cloud_pct',
@@ -116,6 +117,21 @@ def build_profile(col: dict) -> list:
     prof = [[int(p) if p in LEVELS_HPA else p, *vals] for p, vals in rows.items()]
     prof.sort(key=lambda r: r[1])
     return prof
+
+
+def build_sounding(col: dict) -> list:
+    """Compact sounding for the page: [z_m_msl, T_c, Td_c, wind_kt, wind_dir] from the
+    surface (2 m values) up to SOUNDING_TOP_M."""
+    spd0, dir0 = wind_kt_dir(float(col['u'][0]), float(col['v'][0]))
+    rows = [[round(col['hgt']), round(col['t2'], 1), round(col['td2'], 1), round(spd0), round(dir0)]]
+    for z, t, td, u, v in zip(col['z'], col['t'], col['td'], col['u'], col['v']):
+        if z <= col['hgt'] + 10:
+            continue
+        if z > SOUNDING_TOP_M:
+            break
+        spd, direction = wind_kt_dir(float(u), float(v))
+        rows.append([round(float(z)), round(float(t), 1), round(float(td), 1), round(spd), round(direction)])
+    return rows
 
 
 def read_rasp_data(day_dir: str) -> dict:
@@ -207,6 +223,7 @@ def extract_day(day_dir: str, sites: list, tz: ZoneInfo) -> dict:
                 for param, key in RASP_FIELDS.items():
                     hour[key] = rasp_value(rasp, param, local_dt, utc_dt, j, i)
                 day['hours'].append(hour)
+                day.setdefault('soundings', {})[hour['time']] = build_sounding(col)
                 if local_dt.hour == 12:
                     day['profile_noon'] = build_profile(col)
     return result

@@ -419,6 +419,19 @@ def rasp_day_inputs(rasp_day: dict, date_str: str, om_hourly: dict, z_sfc: float
     return hourly, profile, (min(morning), max(temps))
 
 
+RASP_HOUR_KEYS = ('time', 't_c', 'td_c', 'bl_top_ft_agl', 'wstar_fpm',
+                  'low_cloud_pct', 'wind_850_kt', 'wind_850_dir', 'wind_700_kt', 'wind_700_dir')
+
+
+def rasp_page_data(rasp_day: dict) -> dict:
+    """RASP values the page charts directly: the hourly thermal timeline and the
+    hourly soundings ([z_m_msl, T_c, Td_c, wind_kt, wind_dir] rows)."""
+    return {
+        'hours': [{k: h.get(k) for k in RASP_HOUR_KEYS} for h in rasp_day['hours']],
+        'soundings': rasp_day.get('soundings', {}),
+    }
+
+
 def rasp_is_fresh(rasp_day: dict, now: datetime) -> bool:
     """Use a RASP day only if its GFS cycle is recent (the run is daily)."""
     try:
@@ -463,6 +476,7 @@ def fetch_site(site: dict, rasp_site: Optional[dict] = None, rasp_model: str = '
                         if day_data:
                             day_data['source'] = rasp_model
                             day_data['gfs_cycle_utc'] = rasp_day['gfs_cycle_utc']
+                            day_data['rasp'] = rasp_page_data(rasp_day)
                     except (KeyError, TypeError, ValueError) as e:
                         print(f"RASP data for {site['id']} {date_str} unusable: {e}", file=sys.stderr)
                         day_data = None
@@ -534,7 +548,7 @@ def main():
     output_path.parent.mkdir(parents=True, exist_ok=True)
     
     with open(output_path, 'w') as f:
-        json.dump(output, f, indent=2)
+        json.dump(output, f, separators=(',', ':'))
     
     print(f"Wrote {output_path}")
 
