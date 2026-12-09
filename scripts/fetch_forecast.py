@@ -16,7 +16,7 @@ from soaring import (
     compute_trigger, find_trigger_time, find_window_end, compute_lapse_rate,
     compute_inversion, rate_k, rate_ti, rate_tops, rate_spread, rate_lapse,
     rate_trigger_time, rate_window, rate_margin, rate_range, rate_inv,
-    rate_cu, rate_ci, rate_wind, rate_visibility, rate_ground,
+    rate_cu, rate_ci, rate_wind, rate_visibility, rate_ground, mean_visibility_km,
     compute_verdict, M_PER_FT, FT_PER_M
 )
 
@@ -266,8 +266,7 @@ def compute_day(site: dict, date_str: str, daily: dict, hourly: dict) -> Optiona
     shear_kt = abs(wind_700_avg - wind_850_avg)
     
     # Visibility
-    vis_vals = [v for v in hourly.get('visibility', []) if v is not None]
-    vis_km = sum(vis_vals) / len(vis_vals) if vis_vals else 0
+    vis_km = mean_visibility_km(hourly.get('visibility', []))
     
     # Ratings
     ratings = {

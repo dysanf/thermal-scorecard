@@ -475,8 +475,14 @@ def rate_window(window_h: float) -> str:
     return 'r'
 
 
+def mean_visibility_km(vis_m: list) -> float:
+    """Mean of Open-Meteo hourly visibility (metres), returned in km; 0 if no data."""
+    vals = [v for v in vis_m if v is not None]
+    return sum(vals) / len(vals) / 1000.0 if vals else 0.0
+
+
 def rate_visibility(vis_km: float) -> str:
-    """g > 48km, a 16-48km, r < 16km."""
+    """g > 48 km (30 SM), a 16-48 km (10-30 SM), r < 16 km (10 SM)."""
     if vis_km > 48:
         return 'g'
     if vis_km >= 16:

@@ -344,3 +344,18 @@ class TestEdgeCases:
         # there are no levels between z_sfc and target_z to consider
         trigger = compute_trigger(profile, Z_SFC, TARGET_FT)
         assert trigger == 0.0  # No valid levels in range
+
+class TestVisibility:
+    def test_open_meteo_metres_converted_to_km(self):
+        """Open-Meteo reports visibility in metres; ratings expect km."""
+        from soaring import mean_visibility_km, rate_visibility
+        vis_km = mean_visibility_km([16000, 17000, None, 15000])
+        assert vis_km == pytest.approx(16.0)
+        assert rate_visibility(vis_km) == 'a'
+        assert rate_visibility(mean_visibility_km([60000, 50000])) == 'g'
+        assert rate_visibility(mean_visibility_km([5000])) == 'r'
+
+    def test_no_visibility_data(self):
+        from soaring import mean_visibility_km
+        assert mean_visibility_km([]) == 0.0
+        assert mean_visibility_km([None, None]) == 0.0
