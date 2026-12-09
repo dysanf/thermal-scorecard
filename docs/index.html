@@ -88,7 +88,12 @@ code{font-size:14px;overflow-wrap:anywhere}
 .btn:disabled{opacity:.5;cursor:default}
 .btn .src{display:block;font:500 10px Barlow,sans-serif;letter-spacing:.04em;opacity:.75;margin-top:-2px}
 .note{color:var(--mut);font-size:14px}
-.rasp2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+.rasp2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:28px}
+.rasp2>div{display:grid;grid-template-rows:subgrid;grid-row:span 4;align-content:start}
+.rasp2 h3{align-self:end}
+.rasp2 .sub{margin:4px 0 10px}
+.rasp2 .fig{min-height:420px}
+.rasp2 .foot-row{margin-top:8px;min-height:44px;display:flex;align-items:center}
 .alert{background:var(--panel);border:1px solid var(--y);border-radius:10px;padding:12px 16px;margin:16px 0;color:var(--ink)}
 .alert.error{border-color:var(--r)}
 .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px}
@@ -105,8 +110,8 @@ code{font-size:14px;overflow-wrap:anywhere}
 .modal-body li{margin:6px 0;line-height:1.5}
 .modal-body code{background:var(--panel);padding:2px 6px;border-radius:4px;font-size:14px}
 .modal-body strong{font-weight:600}
-@media(max-width:900px){.top .wrap,.temp,.rasp2{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}.row .nm{grid-column:1/-1}.foot{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr)}.kgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.fig{min-height:280px}}
+@media(max-width:900px){.top .wrap,.temp,.rasp2{grid-template-columns:minmax(0,1fr)}.rasp2>div+div{margin-top:28px}.row{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}.row .nm{grid-column:1/-1}.foot{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.rasp2>div:first-child .fig{min-height:300px}.row{grid-template-columns:minmax(0,1fr)}.kgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.fig{min-height:280px}}
 @media(prefers-reduced-motion:reduce){.tally span{transition:none}}
 </style>
 </head>
@@ -231,13 +236,14 @@ code{font-size:14px;overflow-wrap:anywhere}
     <div>
       <h3>Thermals through the day</h3>
       <p class="sub">Blue: thermal top (top of the mixed layer). Dashed: cumulus cloud base. Both in feet above the field. Yellow bars: thermal strength (W*) in ft/min. Tap an hour to show its sounding.</p>
-      <div class="fig" style="min-height:300px"><svg id="raspTimeline" role="img" aria-label="Hour-by-hour model thermal top, cloud base and thermal strength"></svg></div>
+      <div class="fig"><svg id="raspTimeline" role="img" aria-label="Hour-by-hour model thermal top, cloud base and thermal strength"></svg></div>
+      <div class="foot-row note" id="tlReadout" aria-live="polite"></div>
     </div>
     <div>
       <h3>Sounding <span id="sndTitle" class="note"></span></h3>
       <p class="sub">Red: temperature. Green: dew point. The chart is skewed so a standard atmosphere stands upright. Dashed: a dry thermal rising from the surface; it tops out where it meets the red line. Wind on the right.</p>
-      <div class="fig" style="min-height:440px"><svg id="sndChart" role="img" aria-label="Model sounding: temperature and dew point by altitude with wind"></svg></div>
-      <div class="ctl" style="margin-top:8px"><label for="sndHour">Hour <output id="sndHourO"></output></label><input type="range" id="sndHour" min="0" max="15" step="1" value="0"></div>
+      <div class="fig"><svg id="sndChart" role="img" aria-label="Model sounding: temperature and dew point by altitude with wind"></svg></div>
+      <div class="ctl foot-row" style="display:block;margin-bottom:0"><label for="sndHour">Hour <output id="sndHourO"></output></label><input type="range" id="sndHour" min="0" max="15" step="1" value="0"></div>
     </div>
   </div>
 </div></section>
@@ -596,6 +602,8 @@ function drawTimeline(){
     o+=`<rect class="hit" data-i="${i}" x="${X(i)-step/2}" y="${m.t}" width="${step}" height="${H-m.t-m.b}" fill="transparent" style="cursor:pointer"><title>${tip}</title></rect>`;
   });
   svg.innerHTML=o;
+  const sh=hrs[sndIdx],sb=lcl[sndIdx];
+  $('tlReadout').textContent=`${sh.time}: thermal top ${fmtFt(sh.bl_top_ft_agl||0)} ft AGL · W* ${sh.wstar_fpm??'–'} ft/min · cloud base ~${sb==null?'–':fmtFt(sb)} ft AGL`;
   svg.querySelectorAll('.hit').forEach(r=>r.addEventListener('click',()=>{sndIdx=+r.dataset.i;$('sndHour').value=sndIdx;drawRasp()}));
 }
 
