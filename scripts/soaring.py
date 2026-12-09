@@ -490,6 +490,28 @@ def rate_visibility(vis_km: float) -> str:
     return 'r'
 
 
+FPM_PER_KT = 101.27
+CIRCLING_SINK_KT = 2.0  # typical sink of a glider or paraglider while thermalling
+
+
+def estimate_climb_kt(wstar_fpm: Optional[float]) -> Optional[float]:
+    """Achievable climb (kt) from RASP W* (average updraft, ft/min) minus circling sink."""
+    if wstar_fpm is None:
+        return None
+    return max(0.0, wstar_fpm / FPM_PER_KT - CIRCLING_SINK_KT)
+
+
+def rate_climb(climb_kt: Optional[float]) -> Optional[str]:
+    """g 4 kt+, a 2-4 kt, r under 2 kt; None if unknown (row stays manual)."""
+    if climb_kt is None:
+        return None
+    if climb_kt >= 4:
+        return 'g'
+    if climb_kt >= 2:
+        return 'a'
+    return 'r'
+
+
 def compute_verdict(ratings: dict[str, str]) -> tuple[str, str]:
     """
     Compute verdict from ratings dict.

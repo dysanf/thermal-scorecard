@@ -17,7 +17,7 @@ from soaring import (
     compute_inversion, rate_k, rate_ti, rate_tops, rate_spread, rate_lapse,
     rate_trigger_time, rate_window, rate_margin, rate_range, rate_inv,
     rate_cu, rate_ci, rate_wind, rate_visibility, rate_ground, mean_visibility_km,
-    compute_verdict, M_PER_FT, FT_PER_M
+    compute_verdict, estimate_climb_kt, rate_climb, M_PER_FT, FT_PER_M
 )
 
 OPEN_METEO_URL = "https://api.open-meteo.com/v1/forecast"
@@ -432,6 +432,19 @@ def rasp_page_data(rasp_day: dict) -> dict:
     }
 
 
+def add_rasp_climb(day_data: dict, rasp_day: dict) -> None:
+    """Rate the climb row from the day's peak RASP W* and refresh the verdict."""
+    wstars = [h.get('wstar_fpm') for h in rasp_day['hours'] if h.get('wstar_fpm') is not None]
+    climb_kt = estimate_climb_kt(max(wstars)) if wstars else None
+    rating = rate_climb(climb_kt)
+    if rating is None:
+        return
+    day_data['wstar_max_fpm'] = max(wstars)
+    day_data['climb_kt'] = round(climb_kt, 1)
+    day_data['ratings']['climb'] = rating
+    day_data['verdict'], day_data['verdict_reason'] = compute_verdict(day_data['ratings'])
+
+
 def rasp_is_fresh(rasp_day: dict, now: datetime) -> bool:
     """Use a RASP day only if its GFS cycle is recent (the run is daily)."""
     try:
@@ -477,6 +490,7 @@ def fetch_site(site: dict, rasp_site: Optional[dict] = None, rasp_model: str = '
                             day_data['source'] = rasp_model
                             day_data['gfs_cycle_utc'] = rasp_day['gfs_cycle_utc']
                             day_data['rasp'] = rasp_page_data(rasp_day)
+                            add_rasp_climb(day_data, rasp_day)
                     except (KeyError, TypeError, ValueError) as e:
                         print(f"RASP data for {site['id']} {date_str} unusable: {e}", file=sys.stderr)
                         day_data = None

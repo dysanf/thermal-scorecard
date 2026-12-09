@@ -2,11 +2,14 @@
 """Tests for merging RASP point data (rasp_extract.py output) into the forecast."""
 
 import sys
+
+import pytest
 from datetime import datetime, timezone
 
 sys.path.insert(0, 'scripts')
 
-from fetch_forecast import rasp_day_inputs, rasp_is_fresh, compute_day, rasp_page_data  # noqa: E402
+from fetch_forecast import rasp_day_inputs, rasp_is_fresh, compute_day, rasp_page_data, add_rasp_climb  # noqa: E402
+from soaring import estimate_climb_kt, rate_climb  # noqa: E402
 
 DATE = '2026-12-09'
 Z_SFC = 1531
@@ -77,3 +80,33 @@ def test_page_data_keeps_timeline_and_soundings():
         'wind_700_kt': 20.0, 'wind_700_dir': 320,
     }
     assert page['soundings']['12:00'][1] == [2000, 1.0, -6.0, 10, 270]
+
+
+def test_climb_from_wstar():
+    assert estimate_climb_kt(None) is None
+    assert estimate_climb_kt(100) == 0.0  # weaker than circling sink
+    assert estimate_climb_kt(608) == pytest.approx(4.0, abs=0.05)
+    assert rate_climb(estimate_climb_kt(650)) == 'g'
+    assert rate_climb(estimate_climb_kt(450)) == 'a'
+    assert rate_climb(estimate_climb_kt(300)) == 'r'
+    assert rate_climb(None) is None
+
+
+def test_add_rasp_climb_sets_rating_and_verdict():
+    hourly, profile, t_range = rasp_day_inputs(make_rasp_day(), DATE, OM_HOURLY, Z_SFC)
+    day = compute_day(SITE, DATE, DAILY, hourly, profile=profile, t_range=t_range)
+    rasp_day = make_rasp_day()
+    rasp_day['hours'][3]['wstar_fpm'] = 700
+    add_rasp_climb(day, rasp_day)
+    assert day['ratings']['climb'] == 'g'
+    assert day['wstar_max_fpm'] == 700 and day['climb_kt'] == pytest.approx(4.9, abs=0.1)
+
+
+def test_no_wstar_leaves_climb_manual():
+    hourly, profile, t_range = rasp_day_inputs(make_rasp_day(), DATE, OM_HOURLY, Z_SFC)
+    day = compute_day(SITE, DATE, DAILY, hourly, profile=profile, t_range=t_range)
+    rasp_day = make_rasp_day()
+    for h in rasp_day['hours']:
+        h['wstar_fpm'] = None
+    add_rasp_climb(day, rasp_day)
+    assert 'climb' not in day['ratings']
