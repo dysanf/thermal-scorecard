@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-12-09T01:19:01Z",
+  "generated_utc": "2026-12-09T14:59:13Z",
   "source": "Open-Meteo",
   "sites": [
     {
@@ -11,57 +11,57 @@
       "stale": false,
       "days": [
         {
-          "date": "2026-12-08",
+          "date": "2026-12-09",
           "sunrise": "07:36",
           "sunset": "17:02",
-          "daylight_h": 9.44,
-          "t_min_c": -4.5,
-          "t_max_c": 2.6,
-          "trigger_c": 3.9,
+          "daylight_h": 9.43,
+          "t_min_c": -4.7,
+          "t_max_c": 7.4,
+          "trigger_c": 7.3,
           "trigger_time": null,
           "window_end": null,
           "window_h": 0,
-          "k_index": 6.9,
-          "ti_850": -2.3,
-          "lapse_c_per_1000ft": 1.68,
+          "k_index": 15.7,
+          "ti_850": -3.2,
+          "lapse_c_per_1000ft": 1.82,
           "inversion": "none",
-          "dry_top_ft_agl": 2009,
-          "cloud_base_ft_agl": 4183,
-          "usable_top_ft_agl": 2009,
-          "cu_expected": false,
-          "low_cloud_pct": 90,
+          "dry_top_ft_agl": 3059,
+          "cloud_base_ft_agl": 2051,
+          "usable_top_ft_agl": 2051,
+          "cu_expected": true,
+          "low_cloud_pct": 18,
           "high_cloud_pct": 0,
-          "cape_max": 20,
-          "wind_kt": 19,
-          "shear_kt": 16,
+          "cape_max": 0,
+          "wind_kt": 28,
+          "shear_kt": 26,
           "precip_48h_mm": 0,
-          "visibility_km": 21341.7,
+          "visibility_km": 28.4,
           "k_inputs": {
-            "t850": -0.4,
-            "td850": -6.3,
-            "t700": -8.8,
-            "td700": -15.0,
-            "t500": -19.8
+            "t850": 3.3,
+            "td850": -4.2,
+            "t700": -5.9,
+            "td700": -8.7,
+            "t500": -19.4
           },
           "ratings": {
-            "lapse": "r",
+            "lapse": "a",
             "inv": "g",
-            "ti": "a",
+            "ti": "g",
             "k": "g",
-            "range": "r",
-            "margin": "r",
+            "range": "a",
+            "margin": "a",
             "trig": "r",
             "ground": "g",
             "tops": "r",
-            "spread": "a",
-            "cu": "r",
+            "spread": "r",
+            "cu": "g",
             "ci": "g",
             "wind": "r",
             "win": "r",
-            "vis": "g"
+            "vis": "a"
           },
-          "verdict": "No-go for cross-country",
-          "verdict_reason": "Red on: lapse, cu",
+          "verdict": "Poor soaring day",
+          "verdict_reason": "5 red factors",
           "hourly": [
             {
               "time": "08:00",
@@ -69,288 +69,116 @@
               "usable_top_ft_agl": 0,
               "cloud_base_ft_agl": null,
               "wind_850_kt": 4,
-              "wind_850_dir": 357,
+              "wind_850_dir": 222,
               "high_cloud_pct": 0
             },
             {
               "time": "09:00",
-              "t_c": -2.4,
+              "t_c": -2.1,
               "usable_top_ft_agl": 0,
               "cloud_base_ft_agl": null,
-              "wind_850_kt": 4,
-              "wind_850_dir": 357,
+              "wind_850_kt": 3,
+              "wind_850_dir": 207,
               "high_cloud_pct": 0
             },
             {
               "time": "10:00",
-              "t_c": -0.4,
+              "t_c": 0.1,
               "usable_top_ft_agl": 0,
               "cloud_base_ft_agl": null,
-              "wind_850_kt": 4,
-              "wind_850_dir": 7,
+              "wind_850_kt": 3,
+              "wind_850_dir": 227,
               "high_cloud_pct": 0
             },
             {
               "time": "11:00",
-              "t_c": 0.6,
-              "usable_top_ft_agl": 0,
-              "cloud_base_ft_agl": null,
-              "wind_850_kt": 4,
-              "wind_850_dir": 359,
-              "high_cloud_pct": 0
-            },
-            {
-              "time": "12:00",
-              "t_c": 1.4,
-              "usable_top_ft_agl": 0,
-              "cloud_base_ft_agl": null,
-              "wind_850_kt": 3,
-              "wind_850_dir": 333,
-              "high_cloud_pct": 0
-            },
-            {
-              "time": "13:00",
-              "t_c": 2.4,
-              "usable_top_ft_agl": 0,
-              "cloud_base_ft_agl": null,
-              "wind_850_kt": 4,
-              "wind_850_dir": 312,
-              "high_cloud_pct": 0
-            },
-            {
-              "time": "14:00",
               "t_c": 2.6,
               "usable_top_ft_agl": 0,
               "cloud_base_ft_agl": null,
-              "wind_850_kt": 2,
-              "wind_850_dir": 306,
-              "high_cloud_pct": 0
-            },
-            {
-              "time": "15:00",
-              "t_c": 2.2,
-              "usable_top_ft_agl": 0,
-              "cloud_base_ft_agl": null,
               "wind_850_kt": 3,
-              "wind_850_dir": 328,
+              "wind_850_dir": 232,
               "high_cloud_pct": 0
-            },
-            {
-              "time": "16:00",
-              "t_c": 2.0,
-              "usable_top_ft_agl": 0,
-              "cloud_base_ft_agl": null,
-              "wind_850_kt": 3,
-              "wind_850_dir": 328,
-              "high_cloud_pct": 0
-            },
-            {
-              "time": "17:00",
-              "t_c": 1.6,
-              "usable_top_ft_agl": 0,
-              "cloud_base_ft_agl": null,
-              "wind_850_kt": 2,
-              "wind_850_dir": 358,
-              "high_cloud_pct": 0
-            },
-            {
-              "time": "18:00",
-              "t_c": 0.2,
-              "usable_top_ft_agl": 0,
-              "cloud_base_ft_agl": null,
-              "wind_850_kt": 1,
-              "wind_850_dir": 18,
-              "high_cloud_pct": 0
-            },
-            {
-              "time": "19:00",
-              "t_c": -0.8,
-              "usable_top_ft_agl": 0,
-              "cloud_base_ft_agl": null,
-              "wind_850_kt": 0,
-              "wind_850_dir": 126,
-              "high_cloud_pct": 0
-            },
-            {
-              "time": "20:00",
-              "t_c": -1.9,
-              "usable_top_ft_agl": 0,
-              "cloud_base_ft_agl": null,
-              "wind_850_kt": 0,
-              "wind_850_dir": 351,
-              "high_cloud_pct": 0
-            }
-          ]
-        },
-        {
-          "date": "2026-12-09",
-          "sunrise": "07:36",
-          "sunset": "17:02",
-          "daylight_h": 9.43,
-          "t_min_c": -4.3,
-          "t_max_c": 6.9,
-          "trigger_c": 7.1,
-          "trigger_time": null,
-          "window_end": null,
-          "window_h": 0,
-          "k_index": 14.4,
-          "ti_850": -2.9,
-          "lapse_c_per_1000ft": 1.8,
-          "inversion": "none",
-          "dry_top_ft_agl": 2830,
-          "cloud_base_ft_agl": 4429,
-          "usable_top_ft_agl": 2830,
-          "cu_expected": false,
-          "low_cloud_pct": 16,
-          "high_cloud_pct": 12,
-          "cape_max": 0,
-          "wind_kt": 27,
-          "shear_kt": 24,
-          "precip_48h_mm": 0,
-          "visibility_km": 28154.2,
-          "k_inputs": {
-            "t850": 2.9,
-            "td850": -4.8,
-            "t700": -6.2,
-            "td700": -9.5,
-            "t500": -19.6
-          },
-          "ratings": {
-            "lapse": "a",
-            "inv": "g",
-            "ti": "a",
-            "k": "g",
-            "range": "a",
-            "margin": "r",
-            "trig": "r",
-            "ground": "g",
-            "tops": "r",
-            "spread": "a",
-            "cu": "a",
-            "ci": "g",
-            "wind": "r",
-            "win": "r",
-            "vis": "g"
-          },
-          "verdict": "Poor soaring day",
-          "verdict_reason": "5 red factors",
-          "hourly": [
-            {
-              "time": "08:00",
-              "t_c": -3.9,
-              "usable_top_ft_agl": 0,
-              "cloud_base_ft_agl": null,
-              "wind_850_kt": 2,
-              "wind_850_dir": 226,
-              "high_cloud_pct": 4
-            },
-            {
-              "time": "09:00",
-              "t_c": -2.5,
-              "usable_top_ft_agl": 0,
-              "cloud_base_ft_agl": null,
-              "wind_850_kt": 2,
-              "wind_850_dir": 216,
-              "high_cloud_pct": 0
-            },
-            {
-              "time": "10:00",
-              "t_c": 0.8,
-              "usable_top_ft_agl": 0,
-              "cloud_base_ft_agl": null,
-              "wind_850_kt": 3,
-              "wind_850_dir": 220,
-              "high_cloud_pct": 0
-            },
-            {
-              "time": "11:00",
-              "t_c": 2.8,
-              "usable_top_ft_agl": 0,
-              "cloud_base_ft_agl": null,
-              "wind_850_kt": 3,
-              "wind_850_dir": 238,
-              "high_cloud_pct": 2
             },
             {
               "time": "12:00",
               "t_c": 4.7,
               "usable_top_ft_agl": 0,
               "cloud_base_ft_agl": null,
-              "wind_850_kt": 3,
-              "wind_850_dir": 252,
+              "wind_850_kt": 4,
+              "wind_850_dir": 249,
               "high_cloud_pct": 0
             },
             {
               "time": "13:00",
-              "t_c": 6.0,
-              "usable_top_ft_agl": 0,
-              "cloud_base_ft_agl": null,
-              "wind_850_kt": 2,
-              "wind_850_dir": 274,
-              "high_cloud_pct": 50
-            },
-            {
-              "time": "14:00",
-              "t_c": 6.7,
+              "t_c": 6.1,
               "usable_top_ft_agl": 0,
               "cloud_base_ft_agl": null,
               "wind_850_kt": 3,
-              "wind_850_dir": 299,
-              "high_cloud_pct": 29
+              "wind_850_dir": 271,
+              "high_cloud_pct": 0
             },
             {
-              "time": "15:00",
+              "time": "14:00",
               "t_c": 6.9,
               "usable_top_ft_agl": 0,
               "cloud_base_ft_agl": null,
               "wind_850_kt": 2,
-              "wind_850_dir": 327,
-              "high_cloud_pct": 14
+              "wind_850_dir": 316,
+              "high_cloud_pct": 0
             },
             {
-              "time": "16:00",
-              "t_c": 6.3,
+              "time": "15:00",
+              "t_c": 7.3,
               "usable_top_ft_agl": 0,
               "cloud_base_ft_agl": null,
               "wind_850_kt": 2,
-              "wind_850_dir": 328,
-              "high_cloud_pct": 16
+              "wind_850_dir": 311,
+              "high_cloud_pct": 0
             },
             {
-              "time": "17:00",
-              "t_c": 3.7,
+              "time": "16:00",
+              "t_c": 7.2,
               "usable_top_ft_agl": 0,
               "cloud_base_ft_agl": null,
               "wind_850_kt": 1,
-              "wind_850_dir": 5,
+              "wind_850_dir": 306,
+              "high_cloud_pct": 0
+            },
+            {
+              "time": "17:00",
+              "t_c": 4.6,
+              "usable_top_ft_agl": 0,
+              "cloud_base_ft_agl": null,
+              "wind_850_kt": 1,
+              "wind_850_dir": 306,
               "high_cloud_pct": 0
             },
             {
               "time": "18:00",
-              "t_c": 2.0,
+              "t_c": 2.7,
               "usable_top_ft_agl": 0,
               "cloud_base_ft_agl": null,
-              "wind_850_kt": 0,
-              "wind_850_dir": 351,
+              "wind_850_kt": 1,
+              "wind_850_dir": 306,
               "high_cloud_pct": 0
             },
             {
               "time": "19:00",
-              "t_c": 1.1,
+              "t_c": 1.6,
               "usable_top_ft_agl": 0,
               "cloud_base_ft_agl": null,
-              "wind_850_kt": 0,
-              "wind_850_dir": 261,
-              "high_cloud_pct": 44
+              "wind_850_kt": 1,
+              "wind_850_dir": 272,
+              "high_cloud_pct": 0
             },
             {
               "time": "20:00",
-              "t_c": 0.6,
+              "t_c": 0.9,
               "usable_top_ft_agl": 0,
               "cloud_base_ft_agl": null,
               "wind_850_kt": 1,
               "wind_850_dir": 234,
-              "high_cloud_pct": 16
+              "high_cloud_pct": 0
             }
           ]
         },
@@ -359,167 +187,169 @@
           "sunrise": "07:37",
           "sunset": "17:02",
           "daylight_h": 9.42,
-          "t_min_c": -4.7,
-          "t_max_c": 8.6,
-          "trigger_c": 9.0,
+          "t_min_c": -3.9,
+          "t_max_c": 11.9,
+          "trigger_c": 11.9,
           "trigger_time": null,
           "window_end": null,
           "window_h": 0,
-          "k_index": null,
-          "ti_850": 7.2,
-          "lapse_c_per_1000ft": null,
+          "k_index": 7.5,
+          "ti_850": -3.7,
+          "lapse_c_per_1000ft": 1.65,
           "inversion": "none",
-          "dry_top_ft_agl": 0,
-          "cloud_base_ft_agl": 2051,
-          "usable_top_ft_agl": 0,
+          "dry_top_ft_agl": 2963,
+          "cloud_base_ft_agl": 7751,
+          "usable_top_ft_agl": 2963,
           "cu_expected": false,
           "low_cloud_pct": 0,
-          "high_cloud_pct": 14,
+          "high_cloud_pct": 0,
           "cape_max": 0,
-          "wind_kt": 7,
-          "shear_kt": 4,
+          "wind_kt": 14,
+          "shear_kt": 8,
           "precip_48h_mm": 0,
-          "visibility_km": 25792.3,
+          "visibility_km": 45.2,
           "k_inputs": {
-            "t700": 0.0,
-            "td700": -9.5,
-            "t500": -16.6
+            "t850": 7.6,
+            "td850": -5.5,
+            "t700": -0.9,
+            "td700": -13.2,
+            "t500": -17.7
           },
           "ratings": {
-            "lapse": "a",
+            "lapse": "r",
             "inv": "g",
-            "ti": "r",
-            "k": "a",
-            "range": "a",
+            "ti": "g",
+            "k": "g",
+            "range": "g",
             "margin": "r",
             "trig": "r",
             "ground": "g",
             "tops": "r",
-            "spread": "r",
+            "spread": "g",
             "cu": "a",
             "ci": "g",
             "wind": "g",
             "win": "r",
-            "vis": "g"
+            "vis": "a"
           },
-          "verdict": "Poor soaring day",
-          "verdict_reason": "6 red factors",
+          "verdict": "No-go for cross-country",
+          "verdict_reason": "Red on: lapse",
           "hourly": [
             {
               "time": "08:00",
-              "t_c": -2.1,
+              "t_c": -2.3,
               "usable_top_ft_agl": 0,
               "cloud_base_ft_agl": null,
-              "wind_850_kt": 2,
-              "wind_850_dir": 184,
-              "high_cloud_pct": 1
+              "wind_850_kt": 4,
+              "wind_850_dir": 186,
+              "high_cloud_pct": 0
             },
             {
               "time": "09:00",
-              "t_c": -0.1,
+              "t_c": -0.0,
               "usable_top_ft_agl": 0,
               "cloud_base_ft_agl": null,
-              "wind_850_kt": 3,
-              "wind_850_dir": 164,
-              "high_cloud_pct": 3
+              "wind_850_kt": 4,
+              "wind_850_dir": 187,
+              "high_cloud_pct": 0
             },
             {
               "time": "10:00",
-              "t_c": 4.0,
+              "t_c": 3.8,
               "usable_top_ft_agl": 0,
               "cloud_base_ft_agl": null,
-              "wind_850_kt": 3,
-              "wind_850_dir": 149,
-              "high_cloud_pct": 3
+              "wind_850_kt": 4,
+              "wind_850_dir": 184,
+              "high_cloud_pct": 0
             },
             {
               "time": "11:00",
-              "t_c": 6.2,
+              "t_c": 6.6,
               "usable_top_ft_agl": 0,
               "cloud_base_ft_agl": null,
-              "wind_850_kt": 3,
-              "wind_850_dir": 156,
-              "high_cloud_pct": 65
+              "wind_850_kt": 5,
+              "wind_850_dir": 183,
+              "high_cloud_pct": 0
             },
             {
               "time": "12:00",
-              "t_c": 7.3,
+              "t_c": 8.8,
               "usable_top_ft_agl": 0,
               "cloud_base_ft_agl": null,
-              "wind_850_kt": 2,
-              "wind_850_dir": 153,
-              "high_cloud_pct": 14
+              "wind_850_kt": 5,
+              "wind_850_dir": 189,
+              "high_cloud_pct": 0
             },
             {
               "time": "13:00",
-              "t_c": 8.0,
+              "t_c": 10.2,
               "usable_top_ft_agl": 0,
               "cloud_base_ft_agl": null,
-              "wind_850_kt": 2,
-              "wind_850_dir": 166,
-              "high_cloud_pct": 14
+              "wind_850_kt": 7,
+              "wind_850_dir": 192,
+              "high_cloud_pct": 0
             },
             {
               "time": "14:00",
-              "t_c": 8.5,
+              "t_c": 11.4,
               "usable_top_ft_agl": 0,
               "cloud_base_ft_agl": null,
-              "wind_850_kt": 3,
-              "wind_850_dir": 146,
-              "high_cloud_pct": 10
+              "wind_850_kt": 7,
+              "wind_850_dir": 196,
+              "high_cloud_pct": 0
             },
             {
               "time": "15:00",
-              "t_c": 8.5,
+              "t_c": 11.9,
               "usable_top_ft_agl": 0,
               "cloud_base_ft_agl": null,
-              "wind_850_kt": 2,
-              "wind_850_dir": 131,
-              "high_cloud_pct": 10
+              "wind_850_kt": 7,
+              "wind_850_dir": 198,
+              "high_cloud_pct": 0
             },
             {
               "time": "16:00",
-              "t_c": 6.5,
+              "t_c": 11.2,
               "usable_top_ft_agl": 0,
               "cloud_base_ft_agl": null,
-              "wind_850_kt": 3,
-              "wind_850_dir": 112,
-              "high_cloud_pct": 5
+              "wind_850_kt": 6,
+              "wind_850_dir": 195,
+              "high_cloud_pct": 0
             },
             {
               "time": "17:00",
-              "t_c": 3.2,
+              "t_c": 7.9,
               "usable_top_ft_agl": 0,
               "cloud_base_ft_agl": null,
-              "wind_850_kt": 4,
-              "wind_850_dir": 106,
-              "high_cloud_pct": 10
+              "wind_850_kt": 5,
+              "wind_850_dir": 189,
+              "high_cloud_pct": 0
             },
             {
               "time": "18:00",
-              "t_c": 2.9,
+              "t_c": 6.1,
               "usable_top_ft_agl": 0,
               "cloud_base_ft_agl": null,
-              "wind_850_kt": 4,
-              "wind_850_dir": 106,
+              "wind_850_kt": 5,
+              "wind_850_dir": 186,
               "high_cloud_pct": 0
             },
             {
               "time": "19:00",
-              "t_c": 3.0,
+              "t_c": 5.1,
               "usable_top_ft_agl": 0,
               "cloud_base_ft_agl": null,
               "wind_850_kt": 5,
-              "wind_850_dir": 108,
+              "wind_850_dir": 187,
               "high_cloud_pct": 0
             },
             {
               "time": "20:00",
-              "t_c": 2.8,
+              "t_c": 4.4,
               "usable_top_ft_agl": 0,
               "cloud_base_ft_agl": null,
-              "wind_850_kt": 5,
-              "wind_850_dir": 108,
+              "wind_850_kt": 6,
+              "wind_850_dir": 187,
               "high_cloud_pct": 0
             }
           ]
@@ -529,31 +359,31 @@
           "sunrise": "07:38",
           "sunset": "17:03",
           "daylight_h": 9.41,
-          "t_min_c": -3.7,
-          "t_max_c": 7.3,
-          "trigger_c": 3.4,
-          "trigger_time": "08:15",
-          "window_end": "14:56",
-          "window_h": 6.68,
+          "t_min_c": -4.5,
+          "t_max_c": 6.8,
+          "trigger_c": 3.1,
+          "trigger_time": "07:37",
+          "window_end": "15:12",
+          "window_h": 7.57,
           "k_index": null,
-          "ti_850": 1.4,
+          "ti_850": 1.6,
           "lapse_c_per_1000ft": null,
           "inversion": "none",
           "dry_top_ft_agl": 0,
-          "cloud_base_ft_agl": 5372,
+          "cloud_base_ft_agl": 4921,
           "usable_top_ft_agl": 0,
           "cu_expected": false,
-          "low_cloud_pct": 35,
-          "high_cloud_pct": 37,
-          "cape_max": 10,
-          "wind_kt": 20,
-          "shear_kt": 14,
-          "precip_48h_mm": 1.4,
-          "visibility_km": 17937.5,
+          "low_cloud_pct": 40,
+          "high_cloud_pct": 40,
+          "cape_max": 30,
+          "wind_kt": 18,
+          "shear_kt": 12,
+          "precip_48h_mm": 2.3,
+          "visibility_km": 22.6,
           "k_inputs": {
-            "t700": -5.6,
-            "td700": -13.9,
-            "t500": -20.5
+            "t700": -5.9,
+            "td700": -12.0,
+            "t500": -21.9
           },
           "ratings": {
             "lapse": "a",
@@ -563,97 +393,97 @@
             "range": "a",
             "margin": "a",
             "trig": "g",
-            "ground": "g",
+            "ground": "a",
             "tops": "r",
-            "spread": "g",
+            "spread": "a",
             "cu": "a",
             "ci": "a",
-            "wind": "r",
+            "wind": "a",
             "win": "g",
-            "vis": "g"
+            "vis": "a"
           },
-          "verdict": "Poor soaring day",
-          "verdict_reason": "3 red factors",
+          "verdict": "Stay local or fly a short task",
+          "verdict_reason": "2 red factors: plan conservatively",
           "hourly": [
             {
               "time": "08:00",
-              "t_c": 3.0,
+              "t_c": 3.2,
               "usable_top_ft_agl": 0,
-              "cloud_base_ft_agl": null,
+              "cloud_base_ft_agl": 3896,
               "wind_850_kt": 5,
-              "wind_850_dir": 141,
-              "high_cloud_pct": 71
+              "wind_850_dir": 150,
+              "high_cloud_pct": 100
             },
             {
               "time": "09:00",
-              "t_c": 4.4,
+              "t_c": 3.7,
               "usable_top_ft_agl": 0,
-              "cloud_base_ft_agl": 4265,
+              "cloud_base_ft_agl": 3773,
               "wind_850_kt": 5,
-              "wind_850_dir": 183,
+              "wind_850_dir": 198,
               "high_cloud_pct": 100
             },
             {
               "time": "10:00",
-              "t_c": 5.1,
+              "t_c": 4.3,
               "usable_top_ft_agl": 0,
-              "cloud_base_ft_agl": 4511,
-              "wind_850_kt": 7,
-              "wind_850_dir": 225,
+              "cloud_base_ft_agl": 3896,
+              "wind_850_kt": 4,
+              "wind_850_dir": 251,
               "high_cloud_pct": 100
             },
             {
               "time": "11:00",
-              "t_c": 6.8,
+              "t_c": 6.1,
               "usable_top_ft_agl": 0,
-              "cloud_base_ft_agl": 5454,
+              "cloud_base_ft_agl": 5044,
               "wind_850_kt": 6,
-              "wind_850_dir": 254,
+              "wind_850_dir": 247,
               "high_cloud_pct": 100
             },
             {
               "time": "12:00",
-              "t_c": 6.7,
+              "t_c": 6.2,
               "usable_top_ft_agl": 0,
-              "cloud_base_ft_agl": 5085,
-              "wind_850_kt": 6,
-              "wind_850_dir": 247,
+              "cloud_base_ft_agl": 4798,
+              "wind_850_kt": 5,
+              "wind_850_dir": 264,
               "high_cloud_pct": 0
             },
             {
               "time": "13:00",
-              "t_c": 7.3,
+              "t_c": 6.8,
               "usable_top_ft_agl": 0,
-              "cloud_base_ft_agl": 5372,
-              "wind_850_kt": 7,
-              "wind_850_dir": 268,
+              "cloud_base_ft_agl": 4921,
+              "wind_850_kt": 6,
+              "wind_850_dir": 280,
               "high_cloud_pct": 0
             },
             {
               "time": "14:00",
-              "t_c": 5.7,
+              "t_c": 5.9,
               "usable_top_ft_agl": 0,
-              "cloud_base_ft_agl": 4060,
+              "cloud_base_ft_agl": 4306,
               "wind_850_kt": 8,
-              "wind_850_dir": 274,
+              "wind_850_dir": 293,
               "high_cloud_pct": 0
             },
             {
               "time": "15:00",
-              "t_c": 3.2,
+              "t_c": 3.8,
               "usable_top_ft_agl": 0,
-              "cloud_base_ft_agl": null,
-              "wind_850_kt": 6,
-              "wind_850_dir": 310,
+              "cloud_base_ft_agl": 2625,
+              "wind_850_kt": 7,
+              "wind_850_dir": 307,
               "high_cloud_pct": 0
             },
             {
               "time": "16:00",
-              "t_c": 0.4,
+              "t_c": 0.2,
               "usable_top_ft_agl": 0,
               "cloud_base_ft_agl": null,
               "wind_850_kt": 7,
-              "wind_850_dir": 330,
+              "wind_850_dir": 312,
               "high_cloud_pct": 0
             },
             {
@@ -661,8 +491,8 @@
               "t_c": -0.6,
               "usable_top_ft_agl": 0,
               "cloud_base_ft_agl": null,
-              "wind_850_kt": 8,
-              "wind_850_dir": 333,
+              "wind_850_kt": 7,
+              "wind_850_dir": 324,
               "high_cloud_pct": 0
             },
             {
@@ -671,25 +501,25 @@
               "usable_top_ft_agl": 0,
               "cloud_base_ft_agl": null,
               "wind_850_kt": 7,
-              "wind_850_dir": 327,
+              "wind_850_dir": 328,
               "high_cloud_pct": 0
             },
             {
               "time": "19:00",
-              "t_c": -2.1,
+              "t_c": -1.4,
               "usable_top_ft_agl": 0,
               "cloud_base_ft_agl": null,
-              "wind_850_kt": 6,
-              "wind_850_dir": 335,
+              "wind_850_kt": 7,
+              "wind_850_dir": 333,
               "high_cloud_pct": 0
             },
             {
               "time": "20:00",
-              "t_c": -3.0,
+              "t_c": -1.7,
               "usable_top_ft_agl": 0,
               "cloud_base_ft_agl": null,
               "wind_850_kt": 6,
-              "wind_850_dir": 332,
+              "wind_850_dir": 324,
               "high_cloud_pct": 0
             }
           ]
@@ -699,31 +529,31 @@
           "sunrise": "07:39",
           "sunset": "17:03",
           "daylight_h": 9.4,
-          "t_min_c": -5.1,
-          "t_max_c": -0.6,
+          "t_min_c": -6.2,
+          "t_max_c": -1.1,
           "trigger_c": 0.0,
           "trigger_time": null,
           "window_end": null,
           "window_h": 0,
           "k_index": null,
-          "ti_850": 0.1,
+          "ti_850": 0.0,
           "lapse_c_per_1000ft": null,
           "inversion": "none",
           "dry_top_ft_agl": 0,
-          "cloud_base_ft_agl": 4306,
+          "cloud_base_ft_agl": 4183,
           "usable_top_ft_agl": 0,
           "cu_expected": false,
-          "low_cloud_pct": 34,
-          "high_cloud_pct": 2,
-          "cape_max": 20,
-          "wind_kt": 10,
-          "shear_kt": 5,
-          "precip_48h_mm": 0.7,
-          "visibility_km": 18482.5,
+          "low_cloud_pct": 24,
+          "high_cloud_pct": 0,
+          "cape_max": 30,
+          "wind_kt": 12,
+          "shear_kt": 6,
+          "precip_48h_mm": 1.1,
+          "visibility_km": 16.5,
           "k_inputs": {
-            "t700": -14.8,
-            "td700": -16.0,
-            "t500": -34.8
+            "t700": -15.5,
+            "td700": -16.4,
+            "t500": -34.3
           },
           "ratings": {
             "lapse": "a",
@@ -740,50 +570,95 @@
             "ci": "g",
             "wind": "g",
             "win": "r",
-            "vis": "g"
+            "vis": "a"
           },
           "verdict": "Poor soaring day",
           "verdict_reason": "6 red factors",
           "hourly": [
             {
               "time": "08:00",
-              "t_c": -4.7,
+              "t_c": -4.9,
               "usable_top_ft_agl": 0,
               "cloud_base_ft_agl": null,
-              "wind_850_kt": 1,
-              "wind_850_dir": 117,
-              "high_cloud_pct": 5
+              "wind_850_kt": 3,
+              "wind_850_dir": 241,
+              "high_cloud_pct": 0
             },
             {
               "time": "09:00",
-              "t_c": -3.0,
+              "t_c": -3.1,
               "usable_top_ft_agl": 0,
               "cloud_base_ft_agl": null,
-              "wind_850_kt": 0,
-              "wind_850_dir": 180,
-              "high_cloud_pct": 5
+              "wind_850_kt": 4,
+              "wind_850_dir": 270,
+              "high_cloud_pct": 0
             },
             {
               "time": "10:00",
               "t_c": -2.3,
               "usable_top_ft_agl": 0,
               "cloud_base_ft_agl": null,
-              "wind_850_kt": 1,
-              "wind_850_dir": 292,
-              "high_cloud_pct": 5
+              "wind_850_kt": 5,
+              "wind_850_dir": 286,
+              "high_cloud_pct": 0
             },
             {
               "time": "11:00",
-              "t_c": -1.4,
+              "t_c": -1.7,
               "usable_top_ft_agl": 0,
               "cloud_base_ft_agl": null,
-              "wind_850_kt": 3,
-              "wind_850_dir": 305,
+              "wind_850_kt": 5,
+              "wind_850_dir": 293,
               "high_cloud_pct": 0
             },
             {
               "time": "12:00",
-              "t_c": -0.9,
+              "t_c": -1.3,
+              "usable_top_ft_agl": 0,
+              "cloud_base_ft_agl": null,
+              "wind_850_kt": 7,
+              "wind_850_dir": 301,
+              "high_cloud_pct": 0
+            },
+            {
+              "time": "13:00",
+              "t_c": -1.2,
+              "usable_top_ft_agl": 0,
+              "cloud_base_ft_agl": null,
+              "wind_850_kt": 8,
+              "wind_850_dir": 301,
+              "high_cloud_pct": 0
+            },
+            {
+              "time": "14:00",
+              "t_c": -1.1,
+              "usable_top_ft_agl": 0,
+              "cloud_base_ft_agl": null,
+              "wind_850_kt": 8,
+              "wind_850_dir": 304,
+              "high_cloud_pct": 0
+            },
+            {
+              "time": "15:00",
+              "t_c": -1.4,
+              "usable_top_ft_agl": 0,
+              "cloud_base_ft_agl": null,
+              "wind_850_kt": 8,
+              "wind_850_dir": 309,
+              "high_cloud_pct": 0
+            },
+            {
+              "time": "16:00",
+              "t_c": -2.1,
+              "usable_top_ft_agl": 0,
+              "cloud_base_ft_agl": null,
+              "wind_850_kt": 7,
+              "wind_850_dir": 311,
+              "high_cloud_pct": 0
+            },
+            {
+              "time": "17:00",
+              "t_c": -3.3,
               "usable_top_ft_agl": 0,
               "cloud_base_ft_agl": null,
               "wind_850_kt": 5,
@@ -791,75 +666,30 @@
               "high_cloud_pct": 0
             },
             {
-              "time": "13:00",
-              "t_c": -0.6,
-              "usable_top_ft_agl": 0,
-              "cloud_base_ft_agl": null,
-              "wind_850_kt": 6,
-              "wind_850_dir": 317,
-              "high_cloud_pct": 0
-            },
-            {
-              "time": "14:00",
-              "t_c": -0.6,
-              "usable_top_ft_agl": 0,
-              "cloud_base_ft_agl": null,
-              "wind_850_kt": 7,
-              "wind_850_dir": 323,
-              "high_cloud_pct": 0
-            },
-            {
-              "time": "15:00",
-              "t_c": -0.9,
-              "usable_top_ft_agl": 0,
-              "cloud_base_ft_agl": null,
-              "wind_850_kt": 9,
-              "wind_850_dir": 329,
-              "high_cloud_pct": 0
-            },
-            {
-              "time": "16:00",
-              "t_c": -1.4,
-              "usable_top_ft_agl": 0,
-              "cloud_base_ft_agl": null,
-              "wind_850_kt": 9,
-              "wind_850_dir": 331,
-              "high_cloud_pct": 0
-            },
-            {
-              "time": "17:00",
-              "t_c": -2.8,
-              "usable_top_ft_agl": 0,
-              "cloud_base_ft_agl": null,
-              "wind_850_kt": 6,
-              "wind_850_dir": 329,
-              "high_cloud_pct": 0
-            },
-            {
               "time": "18:00",
-              "t_c": -3.6,
+              "t_c": -4.5,
               "usable_top_ft_agl": 0,
               "cloud_base_ft_agl": null,
-              "wind_850_kt": 5,
-              "wind_850_dir": 343,
+              "wind_850_kt": 3,
+              "wind_850_dir": 321,
               "high_cloud_pct": 0
             },
             {
               "time": "19:00",
-              "t_c": -4.1,
+              "t_c": -4.9,
               "usable_top_ft_agl": 0,
               "cloud_base_ft_agl": null,
-              "wind_850_kt": 5,
-              "wind_850_dir": 357,
+              "wind_850_kt": 3,
+              "wind_850_dir": 329,
               "high_cloud_pct": 0
             },
             {
               "time": "20:00",
-              "t_c": -4.8,
+              "t_c": -5.2,
               "usable_top_ft_agl": 0,
               "cloud_base_ft_agl": null,
-              "wind_850_kt": 4,
-              "wind_850_dir": 353,
+              "wind_850_kt": 2,
+              "wind_850_dir": 319,
               "high_cloud_pct": 0
             }
           ]
@@ -869,31 +699,201 @@
           "sunrise": "07:39",
           "sunset": "17:03",
           "daylight_h": 9.39,
-          "t_min_c": -6.6,
-          "t_max_c": -1.8,
+          "t_min_c": -8.3,
+          "t_max_c": -1.5,
           "trigger_c": 0.0,
           "trigger_time": null,
           "window_end": null,
           "window_h": 0,
           "k_index": null,
-          "ti_850": 4.2,
+          "ti_850": 5.1,
           "lapse_c_per_1000ft": null,
           "inversion": "none",
           "dry_top_ft_agl": 0,
-          "cloud_base_ft_agl": 4839,
+          "cloud_base_ft_agl": 5126,
           "usable_top_ft_agl": 0,
           "cu_expected": false,
-          "low_cloud_pct": 36,
-          "high_cloud_pct": 84,
+          "low_cloud_pct": 6,
+          "high_cloud_pct": 68,
           "cape_max": 0,
-          "wind_kt": 11,
-          "shear_kt": 8,
-          "precip_48h_mm": 0.9,
-          "visibility_km": 13127.5,
+          "wind_kt": 10,
+          "shear_kt": 6,
+          "precip_48h_mm": 0,
+          "visibility_km": 21.3,
           "k_inputs": {
-            "t700": -12.0,
-            "td700": -21.1,
-            "t500": -23.6
+            "t700": -11.4,
+            "td700": -35.1,
+            "t500": -20.8
+          },
+          "ratings": {
+            "lapse": "a",
+            "inv": "g",
+            "ti": "r",
+            "k": "a",
+            "range": "r",
+            "margin": "r",
+            "trig": "r",
+            "ground": "g",
+            "tops": "r",
+            "spread": "g",
+            "cu": "a",
+            "ci": "r",
+            "wind": "g",
+            "win": "r",
+            "vis": "a"
+          },
+          "verdict": "Poor soaring day",
+          "verdict_reason": "7 red factors",
+          "hourly": [
+            {
+              "time": "08:00",
+              "t_c": -8.1,
+              "usable_top_ft_agl": 0,
+              "cloud_base_ft_agl": null,
+              "wind_850_kt": 4,
+              "wind_850_dir": 135,
+              "high_cloud_pct": 10
+            },
+            {
+              "time": "09:00",
+              "t_c": -6.1,
+              "usable_top_ft_agl": 0,
+              "cloud_base_ft_agl": null,
+              "wind_850_kt": 4,
+              "wind_850_dir": 152,
+              "high_cloud_pct": 14
+            },
+            {
+              "time": "10:00",
+              "t_c": -4.6,
+              "usable_top_ft_agl": 0,
+              "cloud_base_ft_agl": null,
+              "wind_850_kt": 5,
+              "wind_850_dir": 174,
+              "high_cloud_pct": 7
+            },
+            {
+              "time": "11:00",
+              "t_c": -3.6,
+              "usable_top_ft_agl": 0,
+              "cloud_base_ft_agl": null,
+              "wind_850_kt": 5,
+              "wind_850_dir": 180,
+              "high_cloud_pct": 100
+            },
+            {
+              "time": "12:00",
+              "t_c": -2.8,
+              "usable_top_ft_agl": 0,
+              "cloud_base_ft_agl": null,
+              "wind_850_kt": 5,
+              "wind_850_dir": 205,
+              "high_cloud_pct": 100
+            },
+            {
+              "time": "13:00",
+              "t_c": -2.3,
+              "usable_top_ft_agl": 0,
+              "cloud_base_ft_agl": null,
+              "wind_850_kt": 5,
+              "wind_850_dir": 211,
+              "high_cloud_pct": 100
+            },
+            {
+              "time": "14:00",
+              "t_c": -1.9,
+              "usable_top_ft_agl": 0,
+              "cloud_base_ft_agl": null,
+              "wind_850_kt": 5,
+              "wind_850_dir": 215,
+              "high_cloud_pct": 100
+            },
+            {
+              "time": "15:00",
+              "t_c": -1.5,
+              "usable_top_ft_agl": 0,
+              "cloud_base_ft_agl": null,
+              "wind_850_kt": 5,
+              "wind_850_dir": 210,
+              "high_cloud_pct": 46
+            },
+            {
+              "time": "16:00",
+              "t_c": -1.7,
+              "usable_top_ft_agl": 0,
+              "cloud_base_ft_agl": null,
+              "wind_850_kt": 4,
+              "wind_850_dir": 202,
+              "high_cloud_pct": 100
+            },
+            {
+              "time": "17:00",
+              "t_c": -2.8,
+              "usable_top_ft_agl": 0,
+              "cloud_base_ft_agl": null,
+              "wind_850_kt": 4,
+              "wind_850_dir": 184,
+              "high_cloud_pct": 100
+            },
+            {
+              "time": "18:00",
+              "t_c": -2.6,
+              "usable_top_ft_agl": 0,
+              "cloud_base_ft_agl": null,
+              "wind_850_kt": 3,
+              "wind_850_dir": 145,
+              "high_cloud_pct": 14
+            },
+            {
+              "time": "19:00",
+              "t_c": -2.1,
+              "usable_top_ft_agl": 0,
+              "cloud_base_ft_agl": null,
+              "wind_850_kt": 3,
+              "wind_850_dir": 163,
+              "high_cloud_pct": 100
+            },
+            {
+              "time": "20:00",
+              "t_c": -2.0,
+              "usable_top_ft_agl": 0,
+              "cloud_base_ft_agl": null,
+              "wind_850_kt": 3,
+              "wind_850_dir": 163,
+              "high_cloud_pct": 100
+            }
+          ]
+        },
+        {
+          "date": "2026-12-14",
+          "sunrise": "07:40",
+          "sunset": "17:03",
+          "daylight_h": 9.38,
+          "t_min_c": -2.1,
+          "t_max_c": 2.2,
+          "trigger_c": 3.5,
+          "trigger_time": null,
+          "window_end": null,
+          "window_h": 0,
+          "k_index": null,
+          "ti_850": 7.6,
+          "lapse_c_per_1000ft": null,
+          "inversion": "none",
+          "dry_top_ft_agl": 0,
+          "cloud_base_ft_agl": 3732,
+          "usable_top_ft_agl": 0,
+          "cu_expected": false,
+          "low_cloud_pct": 96,
+          "high_cloud_pct": 9,
+          "cape_max": 0,
+          "wind_kt": 13,
+          "shear_kt": 8,
+          "precip_48h_mm": 0,
+          "visibility_km": 8.1,
+          "k_inputs": {
+            "t700": -5.5,
+            "td700": -5.5,
+            "t500": -15.2
           },
           "ratings": {
             "lapse": "a",
@@ -906,164 +906,164 @@
             "ground": "g",
             "tops": "r",
             "spread": "a",
-            "cu": "a",
-            "ci": "r",
+            "cu": "r",
+            "ci": "g",
             "wind": "g",
             "win": "r",
-            "vis": "g"
+            "vis": "r"
           },
-          "verdict": "Poor soaring day",
-          "verdict_reason": "7 red factors",
+          "verdict": "No-go for cross-country",
+          "verdict_reason": "Red on: cu",
           "hourly": [
             {
               "time": "08:00",
-              "t_c": -6.4,
+              "t_c": -1.2,
               "usable_top_ft_agl": 0,
               "cloud_base_ft_agl": null,
               "wind_850_kt": 4,
-              "wind_850_dir": 173,
-              "high_cloud_pct": 21
+              "wind_850_dir": 152,
+              "high_cloud_pct": 7
             },
             {
               "time": "09:00",
-              "t_c": -5.6,
+              "t_c": -0.3,
               "usable_top_ft_agl": 0,
               "cloud_base_ft_agl": null,
-              "wind_850_kt": 5,
-              "wind_850_dir": 174,
-              "high_cloud_pct": 46
+              "wind_850_kt": 4,
+              "wind_850_dir": 162,
+              "high_cloud_pct": 12
             },
             {
               "time": "10:00",
-              "t_c": -4.3,
+              "t_c": 0.8,
               "usable_top_ft_agl": 0,
               "cloud_base_ft_agl": null,
               "wind_850_kt": 4,
-              "wind_850_dir": 176,
-              "high_cloud_pct": 77
+              "wind_850_dir": 180,
+              "high_cloud_pct": 18
             },
             {
               "time": "11:00",
-              "t_c": -3.3,
+              "t_c": 1.6,
               "usable_top_ft_agl": 0,
               "cloud_base_ft_agl": null,
-              "wind_850_kt": 3,
-              "wind_850_dir": 184,
-              "high_cloud_pct": 100
+              "wind_850_kt": 4,
+              "wind_850_dir": 198,
+              "high_cloud_pct": 21
             },
             {
               "time": "12:00",
-              "t_c": -2.6,
+              "t_c": 2.0,
               "usable_top_ft_agl": 0,
               "cloud_base_ft_agl": null,
-              "wind_850_kt": 3,
-              "wind_850_dir": 204,
-              "high_cloud_pct": 100
+              "wind_850_kt": 5,
+              "wind_850_dir": 208,
+              "high_cloud_pct": 17
             },
             {
               "time": "13:00",
-              "t_c": -2.1,
+              "t_c": 2.2,
               "usable_top_ft_agl": 0,
               "cloud_base_ft_agl": null,
-              "wind_850_kt": 3,
-              "wind_850_dir": 234,
-              "high_cloud_pct": 100
+              "wind_850_kt": 6,
+              "wind_850_dir": 214,
+              "high_cloud_pct": 11
             },
             {
               "time": "14:00",
-              "t_c": -1.9,
+              "t_c": 2.0,
               "usable_top_ft_agl": 0,
               "cloud_base_ft_agl": null,
-              "wind_850_kt": 4,
-              "wind_850_dir": 247,
-              "high_cloud_pct": 100
+              "wind_850_kt": 6,
+              "wind_850_dir": 215,
+              "high_cloud_pct": 5
             },
             {
               "time": "15:00",
-              "t_c": -1.8,
+              "t_c": 1.2,
               "usable_top_ft_agl": 0,
               "cloud_base_ft_agl": null,
-              "wind_850_kt": 4,
-              "wind_850_dir": 247,
-              "high_cloud_pct": 100
+              "wind_850_kt": 5,
+              "wind_850_dir": 210,
+              "high_cloud_pct": 2
             },
             {
               "time": "16:00",
-              "t_c": -1.9,
+              "t_c": 0.1,
               "usable_top_ft_agl": 0,
               "cloud_base_ft_agl": null,
-              "wind_850_kt": 3,
-              "wind_850_dir": 240,
-              "high_cloud_pct": 100
+              "wind_850_kt": 5,
+              "wind_850_dir": 198,
+              "high_cloud_pct": 1
             },
             {
               "time": "17:00",
-              "t_c": -2.2,
+              "t_c": -0.6,
               "usable_top_ft_agl": 0,
               "cloud_base_ft_agl": null,
-              "wind_850_kt": 3,
-              "wind_850_dir": 235,
-              "high_cloud_pct": 100
+              "wind_850_kt": 4,
+              "wind_850_dir": 187,
+              "high_cloud_pct": 0
             },
             {
               "time": "18:00",
-              "t_c": -2.9,
+              "t_c": -0.5,
               "usable_top_ft_agl": 0,
               "cloud_base_ft_agl": null,
-              "wind_850_kt": 2,
-              "wind_850_dir": 229,
-              "high_cloud_pct": 81
+              "wind_850_kt": 4,
+              "wind_850_dir": 184,
+              "high_cloud_pct": 1
             },
             {
               "time": "19:00",
-              "t_c": -3.7,
+              "t_c": 0.1,
               "usable_top_ft_agl": 0,
               "cloud_base_ft_agl": null,
-              "wind_850_kt": 2,
-              "wind_850_dir": 214,
-              "high_cloud_pct": 55
+              "wind_850_kt": 4,
+              "wind_850_dir": 184,
+              "high_cloud_pct": 3
             },
             {
               "time": "20:00",
-              "t_c": -4.5,
+              "t_c": 0.5,
               "usable_top_ft_agl": 0,
               "cloud_base_ft_agl": null,
-              "wind_850_kt": 1,
-              "wind_850_dir": 202,
-              "high_cloud_pct": 33
+              "wind_850_kt": 3,
+              "wind_850_dir": 180,
+              "high_cloud_pct": 5
             }
           ]
         },
         {
-          "date": "2026-12-14",
-          "sunrise": "07:40",
-          "sunset": "17:03",
-          "daylight_h": 9.38,
-          "t_min_c": -7.3,
-          "t_max_c": -2.0,
-          "trigger_c": 0.0,
+          "date": "2026-12-15",
+          "sunrise": "07:41",
+          "sunset": "17:04",
+          "daylight_h": 9.37,
+          "t_min_c": -1.7,
+          "t_max_c": 6.8,
+          "trigger_c": 9.5,
           "trigger_time": null,
           "window_end": null,
           "window_h": 0,
           "k_index": null,
-          "ti_850": 3.5,
+          "ti_850": 8.6,
           "lapse_c_per_1000ft": null,
           "inversion": "none",
           "dry_top_ft_agl": 0,
-          "cloud_base_ft_agl": 2748,
+          "cloud_base_ft_agl": 2051,
           "usable_top_ft_agl": 0,
           "cu_expected": false,
-          "low_cloud_pct": 72,
-          "high_cloud_pct": 1,
-          "cape_max": 10,
+          "low_cloud_pct": 4,
+          "high_cloud_pct": 29,
+          "cape_max": 0,
           "wind_kt": 8,
           "shear_kt": 5,
-          "precip_48h_mm": 0.3,
-          "visibility_km": 11986.7,
+          "precip_48h_mm": 0,
+          "visibility_km": 21.9,
           "k_inputs": {
-            "t700": -13.2,
-            "td700": -17.6,
-            "t500": -18.4
+            "t700": 0.5,
+            "td700": -18.1,
+            "t500": -15.2
           },
           "ratings": {
             "lapse": "a",
@@ -1076,131 +1076,131 @@
             "ground": "g",
             "tops": "r",
             "spread": "r",
-            "cu": "r",
-            "ci": "g",
+            "cu": "a",
+            "ci": "a",
             "wind": "g",
             "win": "r",
-            "vis": "g"
+            "vis": "a"
           },
-          "verdict": "No-go for cross-country",
-          "verdict_reason": "Red on: cu",
+          "verdict": "Poor soaring day",
+          "verdict_reason": "7 red factors",
           "hourly": [
             {
               "time": "08:00",
-              "t_c": -7.2,
+              "t_c": -1.3,
               "usable_top_ft_agl": 0,
               "cloud_base_ft_agl": null,
-              "wind_850_kt": 2,
-              "wind_850_dir": 174,
-              "high_cloud_pct": 0
+              "wind_850_kt": 4,
+              "wind_850_dir": 111,
+              "high_cloud_pct": 9
             },
             {
               "time": "09:00",
-              "t_c": -6.1,
+              "t_c": 0.2,
               "usable_top_ft_agl": 0,
               "cloud_base_ft_agl": null,
-              "wind_850_kt": 3,
-              "wind_850_dir": 194,
-              "high_cloud_pct": 1
+              "wind_850_kt": 4,
+              "wind_850_dir": 117,
+              "high_cloud_pct": 27
             },
             {
               "time": "10:00",
-              "t_c": -4.6,
-              "usable_top_ft_agl": 0,
-              "cloud_base_ft_agl": null,
-              "wind_850_kt": 4,
-              "wind_850_dir": 207,
-              "high_cloud_pct": 2
-            },
-            {
-              "time": "11:00",
-              "t_c": -3.3,
-              "usable_top_ft_agl": 0,
-              "cloud_base_ft_agl": null,
-              "wind_850_kt": 5,
-              "wind_850_dir": 216,
-              "high_cloud_pct": 2
-            },
-            {
-              "time": "12:00",
-              "t_c": -2.6,
-              "usable_top_ft_agl": 0,
-              "cloud_base_ft_agl": null,
-              "wind_850_kt": 4,
-              "wind_850_dir": 227,
-              "high_cloud_pct": 2
-            },
-            {
-              "time": "13:00",
-              "t_c": -2.1,
-              "usable_top_ft_agl": 0,
-              "cloud_base_ft_agl": null,
-              "wind_850_kt": 4,
-              "wind_850_dir": 245,
-              "high_cloud_pct": 1
-            },
-            {
-              "time": "14:00",
-              "t_c": -2.0,
+              "t_c": 2.3,
               "usable_top_ft_agl": 0,
               "cloud_base_ft_agl": null,
               "wind_850_kt": 3,
-              "wind_850_dir": 261,
-              "high_cloud_pct": 0
+              "wind_850_dir": 122,
+              "high_cloud_pct": 53
+            },
+            {
+              "time": "11:00",
+              "t_c": 4.1,
+              "usable_top_ft_agl": 0,
+              "cloud_base_ft_agl": null,
+              "wind_850_kt": 3,
+              "wind_850_dir": 135,
+              "high_cloud_pct": 67
+            },
+            {
+              "time": "12:00",
+              "t_c": 5.5,
+              "usable_top_ft_agl": 0,
+              "cloud_base_ft_agl": null,
+              "wind_850_kt": 2,
+              "wind_850_dir": 151,
+              "high_cloud_pct": 59
+            },
+            {
+              "time": "13:00",
+              "t_c": 6.5,
+              "usable_top_ft_agl": 0,
+              "cloud_base_ft_agl": null,
+              "wind_850_kt": 2,
+              "wind_850_dir": 167,
+              "high_cloud_pct": 39
+            },
+            {
+              "time": "14:00",
+              "t_c": 6.7,
+              "usable_top_ft_agl": 0,
+              "cloud_base_ft_agl": null,
+              "wind_850_kt": 2,
+              "wind_850_dir": 180,
+              "high_cloud_pct": 22
             },
             {
               "time": "15:00",
-              "t_c": -2.3,
+              "t_c": 5.3,
               "usable_top_ft_agl": 0,
               "cloud_base_ft_agl": null,
               "wind_850_kt": 2,
-              "wind_850_dir": 259,
-              "high_cloud_pct": 0
+              "wind_850_dir": 173,
+              "high_cloud_pct": 12
             },
             {
               "time": "16:00",
-              "t_c": -3.0,
+              "t_c": 3.0,
               "usable_top_ft_agl": 0,
               "cloud_base_ft_agl": null,
               "wind_850_kt": 2,
-              "wind_850_dir": 243,
-              "high_cloud_pct": 0
+              "wind_850_dir": 150,
+              "high_cloud_pct": 5
             },
             {
               "time": "17:00",
-              "t_c": -3.6,
+              "t_c": 1.4,
               "usable_top_ft_agl": 0,
               "cloud_base_ft_agl": null,
-              "wind_850_kt": 1,
-              "wind_850_dir": 207,
+              "wind_850_kt": 2,
+              "wind_850_dir": 135,
               "high_cloud_pct": 0
             },
             {
               "time": "18:00",
-              "t_c": -4.3,
-              "usable_top_ft_agl": 0,
-              "cloud_base_ft_agl": null,
-              "wind_850_kt": 1,
-              "wind_850_dir": 143,
-              "high_cloud_pct": 2
-            },
-            {
-              "time": "19:00",
-              "t_c": -4.9,
-              "usable_top_ft_agl": 0,
-              "cloud_base_ft_agl": null,
-              "wind_850_kt": 2,
-              "wind_850_dir": 122,
-              "high_cloud_pct": 4
-            },
-            {
-              "time": "20:00",
-              "t_c": -5.4,
+              "t_c": 1.0,
               "usable_top_ft_agl": 0,
               "cloud_base_ft_agl": null,
               "wind_850_kt": 3,
-              "wind_850_dir": 114,
-              "high_cloud_pct": 5
+              "wind_850_dir": 131,
+              "high_cloud_pct": 0
+            },
+            {
+              "time": "19:00",
+              "t_c": 1.2,
+              "usable_top_ft_agl": 0,
+              "cloud_base_ft_agl": null,
+              "wind_850_kt": 3,
+              "wind_850_dir": 132,
+              "high_cloud_pct": 0
+            },
+            {
+              "time": "20:00",
+              "t_c": 1.4,
+              "usable_top_ft_agl": 0,
+              "cloud_base_ft_agl": null,
+              "wind_850_kt": 3,
+              "wind_850_dir": 135,
+              "high_cloud_pct": 0
             }
           ]
         }
