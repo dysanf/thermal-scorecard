@@ -5,6 +5,13 @@ on:
     # Run every 3 hours at :17 to avoid peak load
     - cron: '17 */3 * * *'
   workflow_dispatch:  # Allow manual runs
+  push:  # The RASP server pushes fresh model data each morning
+    branches: [main]
+    paths: ['docs/data/rasp_points.json']
+
+concurrency:
+  group: forecast
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -52,6 +59,7 @@ jobs:
           git config user.email "forecast-bot@users.noreply.github.com"
           git add docs/data/forecast.json
           git commit -m "Update forecast data - $(date -u +'%Y-%m-%d %H:%M UTC')"
+          git pull --rebase origin main
           git push
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

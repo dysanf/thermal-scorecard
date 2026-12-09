@@ -86,6 +86,7 @@ code{font-size:14px;overflow-wrap:anywhere}
 .foot ul{margin:0;padding-left:18px}
 .btn{font:600 15px Barlow,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
 .btn:disabled{opacity:.5;cursor:default}
+.btn .src{display:block;font:500 10px Barlow,sans-serif;letter-spacing:.04em;opacity:.75;margin-top:-2px}
 .note{color:var(--mut);font-size:14px}
 .alert{background:var(--panel);border:1px solid var(--y);border-radius:10px;padding:12px 16px;margin:16px 0;color:var(--ink)}
 .alert.error{border-color:var(--r)}
@@ -140,12 +141,12 @@ code{font-size:14px;overflow-wrap:anywhere}
     </div>
     <div class="modal-body">
       <h3>What this is</h3>
-      <p>A go/no-go briefing card for thermal soaring days. It pulls forecast data (Open-Meteo) for your site, computes the key soaring factors automatically, and rates each one green, amber, or red. The verdict combines them — but <strong>you make the final call</strong>. Ratings are guidance, not gospel.</p>
+      <p>A go/no-go briefing card for thermal soaring days. It pulls forecast data for your site — the RASP 4 km model where available (the first five days), Open-Meteo for the rest — computes the key soaring factors automatically, and rates each one green, amber, or red. The verdict combines them — but <strong>you make the final call</strong>. Ratings are guidance, not gospel.</p>
 
       <h3>Picking your day</h3>
       <ul>
         <li><strong>Site picker</strong> (top left): choose your gliderport if multiple sites are configured.</li>
-        <li><strong>Day tabs</strong>: Today, Tomorrow, and the next five days. Forecast data refreshes every 3 hours.</li>
+        <li><strong>Day tabs</strong>: Today, Tomorrow, and the next five days. RASP days (labelled RASP) update once each morning from the 06Z GFS; Open-Meteo data refreshes every few hours.</li>
         <li>Check the <strong>status line</strong>: "Forecast updated HH:MM". A yellow warning means the data is more than 12 hours old — treat it as stale.</li>
       </ul>
 
@@ -425,12 +426,13 @@ function populateDayTabs(){
     else if(i===1)labels.push('Tomorrow');
     else labels.push(d.toLocaleDateString('en-US',{weekday:'short'})); // Mon, Tue, etc.
   }
-  tabs.innerHTML=currentSite.days.map((d,i)=>`<button class="btn" data-day="${i}" ${i===currentDay?'style="background:rgba(255,255,255,.3)"':''}>${labels[i]||d.date}</button>`).join('');
+  tabs.innerHTML=currentSite.days.map((d,i)=>`<button class="btn" data-day="${i}" ${i===currentDay?'style="background:rgba(255,255,255,.3)"':''}>${labels[i]||d.date}<span class="src">${isRasp(d)?'RASP':'Open-Meteo'}</span></button>`).join('');
   tabs.querySelectorAll('button').forEach(btn=>{
     btn.addEventListener('click',e=>{
-      currentDay=+e.target.dataset.day;
+      currentDay=+e.currentTarget.dataset.day;
       populateDayTabs();
       loadDay(currentDay);
+      showStatus();
     });
   });
 }
@@ -456,7 +458,7 @@ function loadDay(dayIndex){
   // Update ratings
   if(day.ratings){
     Object.entries(day.ratings).forEach(([id,rating])=>{
-      const idx={g:0,y:1,r:2}[rating];
+      const idx={g:0,a:1,y:1,r:2}[rating]; // forecast.json uses "a" for amber
       if(idx!==undefined)st.sel[id]=idx;
     });
   }
@@ -622,6 +624,14 @@ function showAlert(msg,type='info'){
   setTimeout(()=>alert.remove(),10000);
 }
 
+function isRasp(day){return !!day&&!!day.source&&day.source!=='Open-Meteo'}
+function sourceLabel(day){
+  if(!day||!day.source)return forecastData?forecastData.source:'Open-Meteo';
+  if(!isRasp(day))return day.source;
+  const c=day.gfs_cycle_utc?` from the ${day.gfs_cycle_utc.slice(11,13)}Z GFS (${day.gfs_cycle_utc.slice(5,10)})`:'';
+  return `${day.source}${c}, visibility from Open-Meteo`;
+}
+
 function showStatus(){
   const status=$('statusLine');
   if(!forecastData){
@@ -633,7 +643,8 @@ function showStatus(){
   const now=new Date();
   const hoursOld=(now-genTime)/3600000;
   
-  let text=`Forecast updated ${genTime.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'})} (${forecastData.source})`;
+  const day=currentSite&&currentSite.days[currentDay];
+  let text=`Forecast updated ${genTime.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'})} · This day: ${sourceLabel(day)}`;
   
   if(hoursOld>12||forecastData.sites[0]?.stale){
     text+=' ⚠️ Data may be stale';

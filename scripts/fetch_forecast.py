@@ -22,6 +22,7 @@ from soaring import (
 
 OPEN_METEO_URL = "https://api.open-meteo.com/v1/forecast"
 MAX_RETRIES = 3
+RASP_MAX_AGE_H = 36  # ignore RASP days from a GFS cycle older than this
 RETRY_DELAY = 2
 
 
@@ -131,8 +132,13 @@ def build_profile(hourly: dict, z_sfc: float, elevation_m: float) -> list:
     return profile
 
 
-def compute_day(site: dict, date_str: str, daily: dict, hourly: dict) -> Optional[dict]:
-    """Compute all metrics for a single day."""
+def compute_day(site: dict, date_str: str, daily: dict, hourly: dict,
+                profile: Optional[list] = None, t_range: Optional[tuple] = None) -> Optional[dict]:
+    """Compute all metrics for a single day.
+
+    profile: (p, z, T, Td) levels to use instead of Open-Meteo's 850/700/500 hPa.
+    t_range: (t_min, t_max) to use instead of Open-Meteo's daily low/high.
+    """
     z_sfc = site['elevation_m']
     target_ft = site.get('trigger_target_ft_agl', 3000)
     
@@ -148,6 +154,8 @@ def compute_day(site: dict, date_str: str, daily: dict, hourly: dict) -> Optiona
     sunset_str = daily['sunset'][idx]
     daylight_s = daily['daylight_duration'][idx]
     precip_sum = daily['precipitation_sum'][idx] or 0
+    if t_range is not None:
+        t_min, t_max = t_range
     
     if t_min is None or t_max is None:
         return None
@@ -164,7 +172,8 @@ def compute_day(site: dict, date_str: str, daily: dict, hourly: dict) -> Optiona
     daylight_h = daylight_s / 3600.0 if daylight_s else 0
     
     # Build profile for stability calculations
-    profile = build_profile(hourly, z_sfc, z_sfc)
+    if profile is None:
+        profile = build_profile(hourly, z_sfc, z_sfc)
     if not profile:
         return None
     
@@ -375,8 +384,52 @@ def compute_day(site: dict, date_str: str, daily: dict, hourly: dict) -> Optiona
     }
 
 
-def fetch_site(site: dict) -> dict:
-    """Fetch and compute forecast for a single site."""
+def load_rasp(path: Path) -> dict:
+    """Load RASP point data written by rasp_extract.py; empty if missing or unreadable."""
+    try:
+        with open(path) as f:
+            return json.load(f)
+    except (OSError, ValueError) as e:
+        print(f"No RASP data used ({path.name}: {e})", file=sys.stderr)
+        return {}
+
+
+def rasp_day_inputs(rasp_day: dict, date_str: str, om_hourly: dict, z_sfc: float):
+    """Turn one RASP day into compute_day inputs: an Open-Meteo-shaped hourly dict,
+    the noon profile, and (t_min, t_max). Visibility still comes from Open-Meteo."""
+    hours = rasp_day['hours']
+    times = [f"{date_str}T{h['time']}" for h in hours]
+    om_vis = dict(zip(om_hourly.get('time', []), om_hourly.get('visibility', [])))
+    hourly = {
+        'time': times,
+        'temperature_2m': [h['t_c'] for h in hours],
+        'dew_point_2m': [h['td_c'] for h in hours],
+        'cloud_cover_low': [h.get('low_cloud_pct') for h in hours],
+        'cloud_cover_high': [h.get('high_cloud_pct') for h in hours],
+        'cape': [h.get('cape') for h in hours],
+        'wind_speed_850hPa': [h['wind_850_kt'] for h in hours],
+        'wind_direction_850hPa': [h['wind_850_dir'] for h in hours],
+        'wind_speed_700hPa': [h['wind_700_kt'] for h in hours],
+        'wind_direction_700hPa': [h['wind_700_dir'] for h in hours],
+        'visibility': [om_vis.get(t) for t in times],
+    }
+    profile = [tuple(level) for level in rasp_day['profile_noon'] if level[1] > z_sfc + 50]
+    temps = [h['t_c'] for h in hours]
+    morning = [h['t_c'] for h in hours if h['time'] <= '10:00'] or temps
+    return hourly, profile, (min(morning), max(temps))
+
+
+def rasp_is_fresh(rasp_day: dict, now: datetime) -> bool:
+    """Use a RASP day only if its GFS cycle is recent (the run is daily)."""
+    try:
+        cycle = datetime.strptime(rasp_day['gfs_cycle_utc'], '%Y-%m-%dT%H:%MZ').replace(tzinfo=timezone.utc)
+    except (KeyError, TypeError, ValueError):
+        return False
+    return now - cycle <= timedelta(hours=RASP_MAX_AGE_H)
+
+
+def fetch_site(site: dict, rasp_site: Optional[dict] = None, rasp_model: str = 'RASP') -> dict:
+    """Fetch and compute forecast for a single site, using RASP for the days it covers."""
     try:
         data = fetch_open_meteo(site['lat'], site['lon'])
         
@@ -393,11 +446,30 @@ def fetch_site(site: dict) -> dict:
         local_now = datetime.now(timezone.utc) + timedelta(seconds=utc_offset)
         today = local_now.strftime('%Y-%m-%d')
         
+        rasp_days = (rasp_site or {}).get('days', {})
+        now = datetime.now(timezone.utc)
         days = []
         for date_str in all_dates:
             # Skip past dates, take today and next 6 days (site-local)
             if date_str >= today:
-                day_data = compute_day(site_updated, date_str, daily, get_hourly_for_date(hourly, date_str))
+                om_hourly = get_hourly_for_date(hourly, date_str)
+                day_data = None
+                rasp_day = rasp_days.get(date_str)
+                if rasp_day and rasp_is_fresh(rasp_day, now):
+                    try:
+                        r_hourly, r_profile, r_range = rasp_day_inputs(rasp_day, date_str, om_hourly, elevation)
+                        day_data = compute_day(site_updated, date_str, daily, r_hourly,
+                                               profile=r_profile, t_range=r_range)
+                        if day_data:
+                            day_data['source'] = rasp_model
+                            day_data['gfs_cycle_utc'] = rasp_day['gfs_cycle_utc']
+                    except (KeyError, TypeError, ValueError) as e:
+                        print(f"RASP data for {site['id']} {date_str} unusable: {e}", file=sys.stderr)
+                        day_data = None
+                if day_data is None:
+                    day_data = compute_day(site_updated, date_str, daily, om_hourly)
+                    if day_data:
+                        day_data['source'] = 'Open-Meteo'
                 if day_data:
                     days.append(day_data)
                 if len(days) >= 7:
@@ -437,18 +509,23 @@ def main():
     with open(sites_path) as f:
         sites = json.load(f)
     
+    rasp = load_rasp(Path(__file__).parent.parent / 'docs' / 'data' / 'rasp_points.json')
+    rasp_model = rasp.get('model', 'RASP')
+
     # Fetch all sites
     sites_data = []
     for site in sites:
         print(f"Fetching {site['name']}...")
-        site_data = fetch_site(site)
+        site_data = fetch_site(site, rasp.get('sites', {}).get(site['id']), rasp_model)
         sites_data.append(site_data)
         time.sleep(0.5)  # Rate limiting between sites
     
     # Build output
+    used_rasp = any(d.get('source') != 'Open-Meteo' for s in sites_data for d in s['days'])
+    source = 'RASP + Open-Meteo' if used_rasp else 'Open-Meteo'
     output = {
         'generated_utc': datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
-        'source': 'Open-Meteo',
+        'source': source,
         'sites': sites_data,
     }
     
