@@ -6,5 +6,29 @@
     "lon": -111.8701,
     "elevation_m": 1531,
     "trigger_target_ft_agl": 3000
+  },
+  {
+    "id": "heber",
+    "name": "Heber Valley Airport",
+    "lat": 40.4822,
+    "lon": -111.4292,
+    "elevation_m": 1718,
+    "trigger_target_ft_agl": 3000
+  },
+  {
+    "id": "morgan",
+    "name": "Morgan County Airport",
+    "lat": 41.1489,
+    "lon": -111.7664,
+    "elevation_m": 1530,
+    "trigger_target_ft_agl": 3000
+  },
+  {
+    "id": "logan",
+    "name": "Logan-Cache Airport",
+    "lat": 41.7912,
+    "lon": -111.8519,
+    "elevation_m": 1358,
+    "trigger_target_ft_agl": 3000
   }
 ]

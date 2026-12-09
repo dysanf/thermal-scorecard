@@ -443,7 +443,11 @@ function loadForecast(){
       forecastData=data;
       populateSiteSelect();
       if(forecastData.sites.length>0){
-        currentSite=forecastData.sites[0];
+        // ?site=<id> in the URL, else the last site picked on this device, else the first
+        const want=new URLSearchParams(location.search).get('site')||(()=>{try{return localStorage.getItem(SITE_KEY)}catch(e){return null}})();
+        const si=Math.max(0,forecastData.sites.findIndex(s=>s.id===want));
+        currentSite=forecastData.sites[si];
+        $('siteSelect').value=si;
         populateDayTabs();
         loadDay(0);
         showStatus();
@@ -456,11 +460,13 @@ function loadForecast(){
     });
 }
 
+const SITE_KEY='thermal-scorecard-site';
 function populateSiteSelect(){
   const sel=$('siteSelect');
   sel.innerHTML=forecastData.sites.map((s,i)=>`<option value="${i}">${s.name}</option>`).join('');
   sel.addEventListener('change',e=>{
     currentSite=forecastData.sites[+e.target.value];
+    try{localStorage.setItem(SITE_KEY,currentSite.id)}catch(e){}
     populateDayTabs();
     loadDay(0);
     showStatus();
@@ -964,7 +970,7 @@ function showStatus(){
   const day=currentSite&&currentSite.days[currentDay];
   let text=`Forecast updated ${genTime.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'})} · This day: ${sourceLabel(day)}`;
   
-  if(hoursOld>12||forecastData.sites[0]?.stale){
+  if(hoursOld>12||currentSite?.stale){
     text+=' ⚠️ Data may be stale';
     status.className='status stale';
   }else{
