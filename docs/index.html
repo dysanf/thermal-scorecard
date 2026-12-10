@@ -81,7 +81,10 @@ code{font-size:14px;overflow-wrap:anywhere}
 .manual{color:var(--mut);font-size:13px;font-weight:600}
 .estimate{color:var(--y);font-size:13px;font-weight:600}
 .edited{color:var(--sky);font-size:12px;font-weight:600;margin-left:6px}
-.foot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.foot{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
+.tip{display:inline-flex;align-items:center;margin-top:10px;text-decoration:none;background:var(--sun);border-color:var(--sun);color:#13202f}
+.tip:hover{filter:brightness(1.05)}
+.tip:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
 .foot h3{font-size:20px;margin-bottom:6px}
 .foot ul{margin:0;padding-left:18px}
 .btn{font:600 15px Barlow,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
@@ -119,7 +122,8 @@ code{font-size:14px;overflow-wrap:anywhere}
 .modal-body li{margin:6px 0;line-height:1.5}
 .modal-body code{background:var(--panel);padding:2px 6px;border-radius:4px;font-size:14px}
 .modal-body strong{font-weight:600}
-@media(max-width:900px){.top .wrap,.temp,.rasp2{grid-template-columns:minmax(0,1fr)}.rasp2>div+div{margin-top:28px}.row{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}.row .nm{grid-column:1/-1}.foot{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){.top .wrap,.temp,.rasp2{grid-template-columns:minmax(0,1fr)}.rasp2>div+div{margin-top:28px}.row{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}.row .nm{grid-column:1/-1}.foot{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.foot{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){#raspMap{height:400px}.rasp2>div:first-child .fig{min-height:300px}.row{grid-template-columns:minmax(0,1fr)}.kgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.fig{min-height:280px}}
 @media(prefers-reduced-motion:reduce){.tally span{transition:none}}
 </style>
@@ -294,6 +298,7 @@ code{font-size:14px;overflow-wrap:anywhere}
   <div><h3>Always check</h3><ul><li>Thunderstorm and gust-front risk</li><li>Density altitude</li><li>Airspace ceilings</li><li>Outlanding fields along the route</li><li>Surface wind for landing</li></ul></div>
   <div><h3>Sources</h3><ul><li>Skew-T sounding: lapse rate, K index, TI, trigger temperature</li><li>RASP, SkySight, TopMeteo</li><li>Forecast low and high, TAF/METAR</li><li>Open-Meteo forecast API</li></ul></div>
   <div><h3>Morning signs</h3><ul><li>Early cumulus forming crisply</li><li>Dust devils</li><li>Soaring birds</li><li>First gliders climbing well</li></ul></div>
+  <div><h3>Like this tool?</h3><p class="note" style="margin:0">It's free and built in spare time. Tips help keep it running.</p><a class="btn tip" href="https://ko-fi.com/jonfosty" target="_blank" rel="noopener">Tip the developer on Ko-fi</a></div>
 </div></footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous"></script>
