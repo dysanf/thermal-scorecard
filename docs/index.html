@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Thermal Day Scorecard</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=Exo+2:ital,wght@0,500;0,600;1,300&display=swap" rel="stylesheet">
 <style>
 /* VOICE everyday tool for pilots, crisp and functional
    IDEA a preflight weather briefing card: sky band header, a day's temperature trace, a traffic-light checklist
@@ -127,13 +127,42 @@ code{font-size:14px;overflow-wrap:anywhere}
 @media(max-width:600px){.foot{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){#raspMap{height:400px}.rasp2>div:first-child .fig{min-height:300px}.row{grid-template-columns:minmax(0,1fr)}.fig{min-height:280px}}
 @media(prefers-reduced-motion:reduce){.tally span{transition:none}}
+/* THEME data-glow: near-black navy, glowing teal/cyan data, hot pink-red headings */
+:root,:root[data-theme]{color-scheme:dark;--bg:#03080d;--ink:#dcf4f4;--mut:#7d9fa8;--line:#123440;--panel:#081820;--sky:#2ad4d0;--sky2:#0b5f66;--sun:#ffc94d;--night:#061219;--g:#25d483;--y:#ffbe2e;--r:#ff3d5e;--hot:#ff2e55;--glass:rgba(6,24,32,.62);--edge:rgba(64,224,220,.22)}
+h1,h2,h3{font-family:"Exo 2","Barlow Semi Condensed",sans-serif;font-weight:600;letter-spacing:.01em}
+h2{color:var(--hot);text-transform:uppercase;letter-spacing:.04em}
+.top{position:relative;overflow:hidden;background:radial-gradient(ellipse 70% 45% at 50% 100%,rgba(20,140,150,.22),transparent 70%),#02060a;min-height:0;padding-bottom:clamp(40px,6vw,72px);display:flex;flex-direction:column;justify-content:flex-start}
+.top>.wrap{position:relative;z-index:1;width:100%;align-items:start}
+#terrain{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.top h1{color:var(--hot);text-transform:uppercase;letter-spacing:.06em;font-weight:500;font-size:clamp(32px,4.6vw,52px)}
+.top h1 span{display:block;font-weight:300;font-style:italic;text-transform:none;letter-spacing:.02em;color:#e8fbfb;font-size:.52em;margin-top:6px}
+.top p,.status,.why,.counts{color:#b9dcdc}
+.top h1,.top p,.status{text-shadow:0 0 10px #02060a,0 0 4px #02060a}
+.top select,.top button{background:rgba(8,30,38,.7);border-color:var(--edge);color:#e8fbfb}
+.top select:focus,.top button:focus{outline-color:var(--sky)}
+.verdict{background:var(--glass);border-color:var(--edge);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.verdict .lab{color:var(--sky);text-transform:uppercase;letter-spacing:.12em;font-size:12px}
+.panel,.hour-card,.btn,.mapsel,.modal-close{border-color:var(--edge)}
+.panel{background:var(--glass)}
+.pill{background:#050f15;border-color:var(--edge)}
+.pill[aria-pressed=true]{color:#02121a;box-shadow:0 0 14px -2px var(--c)}
+.pill[aria-pressed=true]::before{background:#02121a}
+.grp h3{border-bottom-color:var(--sky);color:var(--ink)}
+.stat .big{color:#f2ffff}
+#raspMap .leaflet-tile-pane{filter:grayscale(1) invert(1) brightness(.8) contrast(.9)}
+.fig,.hourly-scroll,.stats,#raspMap,.maplegend{--sky:#5aa9a6;--sun:#c2a15e;--g:#4f9a7a;--y:#bf9d55;--r:#c05a6b;--ink:#c9dede}
+.fig svg path[stroke="var(--sky)"]{filter:drop-shadow(0 0 4px rgba(90,169,166,.45))}
+#raspMap .leaflet-overlay-pane,.maplegend .bar{filter:saturate(.65) brightness(.92)}
+.hour-card.in-window{background:rgba(194,161,94,.16);border-color:var(--sun);color:var(--ink)}
+@media(max-width:900px){.top{padding-bottom:56px}}
+
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous">
 </head>
 <body>
-<header class="band top"><div class="wrap">
+<header class="band top"><canvas id="terrain" aria-hidden="true"></canvas><div class="wrap">
   <div>
-    <h1>Thermal day scorecard</h1>
+    <h1>Thermal day <span>scorecard</span></h1>
     <p>Rate each factor from the morning forecast and sounding. The temperature chart fills in its rows automatically.</p>
     <div style="margin-top:16px;display:flex;gap:12px;flex-wrap:wrap;align-items:center">
       <select id="siteSelect" aria-label="Select site"></select>
@@ -298,6 +327,130 @@ code{font-size:14px;overflow-wrap:anywhere}
 </div></footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous"></script>
+<script>
+// Header animation: a rising thermal drawn from the day's forecast.
+// Column height = usable thermal top, rise speed and particle count = thermal strength (W*),
+// a cumulus cap at cloud base when cu is expected (towering when K > 30), a flat spreading lid
+// on a strong inversion, and a lean downwind from the 850 hPa wind.
+const terrain=(()=>{
+ const cv=document.getElementById('terrain'),cx=cv.getContext('2d');
+ const still=matchMedia('(prefers-reduced-motion: reduce)');
+ const MAXFT=14000;
+ let W=0,H=0,raf=0,visible=true,last=performance.now(),T=0;
+ let cfg={top:0,base:null,cu:false,tower:false,lid:false,s:0,u:0,wstar:null};
+ let parts=[],cloud=[],lumps=[],motes=[];
+ let ceil=0,lastW=0;const vd=document.querySelector('.verdict');
+ const measure=()=>{ceil=0};
+ const gY=()=>H*.9,cY=()=>Math.max(H*.03,ceil),fy=ft=>gY()-Math.min(ft,MAXFT)/MAXFT*(gY()-cY());
+ const wide=()=>W>=880,colX=()=>W*(wide()?.46:.5);
+ const lean=ft=>cfg.u*(ft/MAXFT)*W*.22;
+ const rad=ft=>(5+ft/MAXFT*(gY()-cY())*.16)*(.55+.7*cfg.s);
+ const spawn=(p,init)=>{p.ft=init?Math.random()*Math.max(cfg.top,300):0;p.a=Math.random()*6.28;p.rf=.25+.75*Math.sqrt(Math.random());p.sp=.75+.5*Math.random();p.out=0;p.life=1;return p};
+ const build=()=>{
+  const n=cfg.top<200?18:Math.round(40+300*cfg.s);
+  parts=Array.from({length:n},()=>spawn({},true));
+  motes=Array.from({length:Math.round(W*H/3000*(.6+cfg.s))},()=>({x:Math.random(),y:Math.random(),v:.4+Math.random(),ph:Math.random()*6.28}));
+  cloud=[];
+  if(cfg.base!=null){
+   const thick=cfg.tower?MAXFT-cfg.base:Math.max(700,Math.min(2500,(cfg.top-cfg.base)+600+1400*cfg.s));
+   const wpx=(30+80*cfg.s)*(cfg.tower?1.25:1)*Math.min(1,Math.max(.6,W/700));
+   lumps=cfg.tower?Array.from({length:8},(_,i)=>({dx:(Math.random()-.5)*.5+(i===7?.5:0),dy:i/7,r:i===7?.9:.45+Math.random()*.2})):Array.from({length:6},(_,i)=>({dx:(i/5-.5)*1.6,dy:Math.random()*.6,r:.45+Math.random()*.35}));
+   for(let i=0;i<Math.round(380+620*cfg.s);i++){
+    const l=lumps[i%lumps.length],ang=Math.random()*6.28,rr=Math.sqrt(Math.random())*l.r;
+    const hx=l.dx+Math.cos(ang)*rr,hy=Math.max(0,l.dy+Math.sin(ang)*rr*(cfg.tower?.15:.8));
+    cloud.push({hx,hy:Math.min(1,hy),ph:Math.random()*6.28,wpx,thick});
+   }
+  }
+ };
+ const resize=()=>{const d=Math.min(2,devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);measure();if(Math.abs(W-lastW)>40){lastW=W;build()}draw()};
+ const fmt=ft=>Math.round(ft/100)*100;
+ const ground=()=>{
+  const g0=gY(),rows=14,cols=Math.max(60,Math.round(W/9));
+  for(let r=0;r<rows;r++){
+   const z=r/(rows-1),y0=g0+z*(H-g0+10),spread=.55+.9*z;
+   for(let c=0;c<cols;c++){
+    const u=c/(cols-1)-.5,x=W/2+u*W*spread*1.15;
+    if(x<-2||x>W+2)continue;
+    const wv=Math.sin(u*14+z*6+T*.5)*2+Math.sin(u*31-T*.7)*1.2,heat=Math.exp(-(((x-colX())/(40+90*cfg.s))**2))*cfg.s;
+    cx.fillStyle=`rgba(${60+heat*150|0},${200+heat*50|0},215,${(.12+.45*z)*(1+heat)})`;
+    cx.fillRect(x,y0+wv-heat*6,1+z*1.2,1+z*1.2);
+   }
+  }
+  const g=cx.createRadialGradient(colX(),g0,0,colX(),g0,60+160*cfg.s);
+  g.addColorStop(0,`rgba(120,255,240,${.08+.22*cfg.s})`);g.addColorStop(1,'rgba(120,255,240,0)');
+  cx.fillStyle=g;cx.fillRect(0,0,W,H);
+ };
+ const draw=()=>{
+  if(!W||!H)return;
+  cx.clearRect(0,0,W,H);
+  for(const m of motes){const tw=.5+.5*Math.sin(T*1.3+m.ph);cx.fillStyle=`rgba(120,230,225,${(.1+.3*tw)*(.35+.65*m.y)})`;const ms=m.v>1.1?1.8:1.3;cx.fillRect(m.x*W+Math.sin(T*.4+m.ph)*6,m.y*H,ms,ms)}
+  ground();
+  const X0=colX(),topFt=Math.max(cfg.top,250);
+  for(const p of parts){
+   const k=p.ft/topFt,r=rad(p.ft)*p.rf*(1+p.out*(cfg.lid?5:2.5)),depth=Math.sin(p.a);
+   const x=X0+lean(p.ft)+Math.cos(p.a)*r,y=fy(p.ft)-p.out*6;
+   const a=p.life*(.35+.4*(depth+1)/2)*(cfg.top<200?.5:1);
+   const warm=1-k;
+   cx.fillStyle=`rgba(${80+warm*120+p.out*60|0},${235},${220+k*35|0},${a})`;
+   const sz=1+.9*(depth+1)/2+(cfg.s>.5?.4:0);
+   cx.fillRect(x,y,sz,sz);
+  }
+  if(cloud.length){
+   const bx=X0+lean(cfg.base),by=fy(cfg.base),c0=cloud[0];
+   for(const l of lumps){
+    const lx=bx+l.dx*c0.wpx,ly=Math.min(by-l.r*c0.wpx*.5,fy(cfg.base+c0.thick*Math.min(1,l.dy))),rr=l.r*c0.wpx*1.1;
+    const g=cx.createRadialGradient(lx,ly,0,lx,ly,rr);g.addColorStop(0,'rgba(225,250,255,.22)');g.addColorStop(1,'rgba(225,250,255,0)');
+    cx.fillStyle=g;cx.fillRect(lx-rr,ly-rr,rr*2,rr*2);
+   }
+   for(const c of cloud){
+    const top=fy(cfg.base+c.thick*c.hy),x=bx+c.hx*c.wpx+Math.sin(T*.4+c.ph)*1.5,y=Math.min(by,top+Math.cos(T*.3+c.ph)*1.5);
+    cx.fillStyle=`rgba(235,252,255,${.45+.45*(1-c.hy*.5)})`;cx.fillRect(x,y,1.7,1.7);
+   }
+  }
+  cx.font='12px Barlow,sans-serif';cx.textAlign='left';
+  const cw=cloud.length?cloud[0].wpx*1.1:0;
+  const lab=(ft,txt,col,dy=0)=>{const y=fy(ft),ext=Math.max(rad(ft),ft>=(cfg.base??1e9)-50?cw:0)+18,tw=cx.measureText(txt).width+8,c0=X0+lean(ft),L=c0+ext+tw>W,x=L?Math.max(tw,c0-ext):Math.min(W-tw,c0+ext),d=L?-1:1;cx.textAlign=L?'right':'left';cx.strokeStyle=col;cx.globalAlpha=.6;cx.setLineDash([3,4]);cx.beginPath();cx.moveTo(x-12*d,y);cx.lineTo(x-2*d,y);cx.stroke();cx.setLineDash([]);cx.globalAlpha=1;cx.fillStyle=col;cx.fillText(txt,x+2*d,y+4+dy)};
+  if(cfg.top>=200){
+   if(cfg.base!=null)lab(cfg.base,`${cfg.tower?'Storm risk · ':''}Cloud base ${fmt(cfg.base).toLocaleString()} ft`,cfg.tower?'rgba(255,120,140,.95)':'rgba(235,252,255,.9)');
+   if(cfg.base==null)lab(cfg.top,`Blue thermal top ${fmt(cfg.top).toLocaleString()} ft`,'rgba(120,240,235,.9)');
+   if(cfg.wstar)lab(0,`${Math.round(cfg.wstar)} ft/min`,'rgba(120,240,235,.7)');
+  }else lab(0,'No usable thermals','rgba(160,200,205,.7)');
+ };
+ const step=dt=>{
+  T+=dt;
+  for(const m of motes){m.y-=dt*m.v*(.006+.03*cfg.s);if(m.y<0){m.y=1;m.x=Math.random()}}
+  const topFt=Math.max(cfg.top,250),v=(cfg.top<200?120:260+1500*cfg.s);
+  for(const p of parts){
+   p.a+=dt*(1.2+1.6*cfg.s)*p.sp;
+   if(p.out>0){p.out+=dt*.8;p.life-=dt*.7;if(p.life<=0)spawn(p)}
+   else{p.ft+=v*p.sp*dt*(1-.35*p.ft/topFt);
+    const cap=cfg.base!=null?Math.min(cfg.base,topFt):topFt;
+    if(p.ft>=cap*(.9+.1*Math.random())){if(cfg.base!=null&&cfg.base<=topFt+300)spawn(p);else p.out=.01}}
+  }
+ };
+ const loop=now=>{const dt=Math.min(.05,(now-last)/1000);last=now;step(dt);draw();raf=visible&&!document.hidden&&!still.matches?requestAnimationFrame(loop):0};
+ const kick=()=>{if(!raf&&visible&&!document.hidden&&!still.matches){last=performance.now();raf=requestAnimationFrame(loop)}};
+ const ro=new ResizeObserver(resize);ro.observe(cv);if(vd)ro.observe(vd);
+ new IntersectionObserver(e=>{visible=e[0].isIntersecting;kick()}).observe(cv);
+ document.addEventListener('visibilitychange',kick);
+ still.addEventListener('change',()=>{draw();kick()});
+ return{set(day){
+  day=day||{};
+  const hr=day.hourly||[],pk=hr.reduce((b,h)=>(h.usable_top_ft_agl||0)>((b&&b.usable_top_ft_agl)||0)?h:b,hr[0]);
+  const top=day.usable_top_ft_agl||day.dry_top_ft_agl||(pk&&pk.usable_top_ft_agl)||0;
+  const ki=day.k_inputs||{},kk=['t850','td850','t700','td700','t500'].every(x=>Number.isFinite(ki[x]))?(ki.t850-ki.t500)+ki.td850-(ki.t700-ki.td700):day.k_index;
+  const ws=day.wstar_max_fpm||(day.climb_kt?(day.climb_kt+2)*101:null);
+  const s=Math.max(0,Math.min(1,ws!=null?ws/800:top/10000));
+  const base=day.cloud_base_ft_agl;
+  const cu=!!day.cu_expected&&base!=null&&top>=200&&base<=Math.max(top,day.dry_top_ft_agl||0)+300;
+  const kt=(pk&&pk.wind_850_kt)||day.wind_kt||0,dir=pk&&pk.wind_850_dir;
+  const u=dir!=null?-kt*Math.sin(dir*Math.PI/180)/30:0;
+  cfg={top,base:cu?base:null,cu,tower:cu&&kk!=null&&kk>30,lid:/strong/i.test(day.inversion||''),s,u:Math.max(-1.2,Math.min(1.2,u)),wstar:ws};
+  build();draw();kick();
+ }};
+})();
+function setTerrain(day){terrain.set(day)}
+</script>
 <script>
 {
 const C={g:'var(--g)',y:'var(--y)',r:'var(--r)'};
@@ -520,6 +673,7 @@ function setClimbTag(day){
 function loadDay(dayIndex){
   if(!currentSite||!currentSite.days[dayIndex])return;
   const day=currentSite.days[dayIndex];
+  setTerrain(day);
   
   // Update sliders from forecast
   st.lo=Math.round(day.t_min_c);
@@ -1028,6 +1182,7 @@ $('list').addEventListener('click',e=>{
 loadForecast();
 update();
 }
+
 </script>
 </body>
 </html>
