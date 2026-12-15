@@ -57,11 +57,12 @@ input[type=range]{width:100%;height:44px;accent-color:var(--sky);margin:0}
 .hour-card.in-window{background:var(--sun);border-color:var(--sun);color:#000}
 .hour-card .time{font-weight:600;margin-bottom:4px}
 .hour-card .val{font-variant-numeric:tabular-nums}
-.kgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:12px 0}
+.kgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0 0}
+.adv{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.adv summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.adv code{font-size:13px}
 .kgrid label{font-size:13px;color:var(--mut);display:block}
 .kgrid input{width:100%;font:16px Barlow,sans-serif;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px}
-.kres{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
-.kres .big{font-size:40px}
 code{font-size:14px;overflow-wrap:anywhere}
 .grp{margin-top:26px}
 .grp h3{font-size:20px;padding-bottom:6px;border-bottom:2px solid var(--ink);margin-bottom:4px}
@@ -124,7 +125,7 @@ code{font-size:14px;overflow-wrap:anywhere}
 .modal-body strong{font-weight:600}
 @media(max-width:900px){.top .wrap,.temp,.rasp2{grid-template-columns:minmax(0,1fr)}.rasp2>div+div{margin-top:28px}.row{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}.row .nm{grid-column:1/-1}.foot{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.foot{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){#raspMap{height:400px}.rasp2>div:first-child .fig{min-height:300px}.row{grid-template-columns:minmax(0,1fr)}.kgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.fig{min-height:280px}}
+@media(max-width:600px){#raspMap{height:400px}.rasp2>div:first-child .fig{min-height:300px}.row{grid-template-columns:minmax(0,1fr)}.fig{min-height:280px}}
 @media(prefers-reduced-motion:reduce){.tally span{transition:none}}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous">
@@ -133,7 +134,7 @@ code{font-size:14px;overflow-wrap:anywhere}
 <header class="band top"><div class="wrap">
   <div>
     <h1>Thermal day scorecard</h1>
-    <p>Rate each factor from the morning forecast and sounding. The temperature curve and K index calculator fill in their rows automatically.</p>
+    <p>Rate each factor from the morning forecast and sounding. The temperature chart fills in its rows automatically.</p>
     <div style="margin-top:16px;display:flex;gap:12px;flex-wrap:wrap;align-items:center">
       <select id="siteSelect" aria-label="Select site"></select>
       <div style="display:flex;gap:6px;flex-wrap:wrap" id="dayTabs"></div>
@@ -175,7 +176,8 @@ code{font-size:14px;overflow-wrap:anywhere}
         <li>The blue curve is the forecast surface temperature from overnight low to afternoon high.</li>
         <li>The <strong>red dashed line</strong> is the trigger temperature — the surface temp at which thermals reach a useful height (default 3,000 ft AGL, configurable per site).</li>
         <li>The <strong>yellow area</strong> is the soaring window: when the surface is at or above trigger, within daylight hours.</li>
-        <li>Below the chart: daylight hours, temperature range, trigger time, window length, and how far the high exceeds trigger.</li>
+        <li>The <strong>bar on the left</strong> is the K index (storm risk): green under 20, amber 20–30, red over 30. The <strong>bracket on the right</strong> is the night-to-day range.</li>
+        <li>Below the chart: daylight hours, K index, temperature range, trigger time, window length, and how far the high exceeds trigger.</li>
       </ul>
 
       <h3>The hour-by-hour strip</h3>
@@ -190,7 +192,7 @@ code{font-size:14px;overflow-wrap:anywhere}
       </ul>
 
       <h3>The K index</h3>
-      <p>Thunderstorm and overdevelopment potential, computed from the sounding: <code>K = (T850 − T500) + Td850 − (T700 − Td700)</code>. Under 20 is good for crisp cumulus; over 30 means expect overdevelopment. The five input boxes are filled from the forecast — you can edit them if you have a better sounding (e.g. from RASP or a real balloon launch).</p>
+      <p>Thunderstorm and overdevelopment potential, computed from the sounding: <code>K = (T850 − T500) + Td850 − (T700 − Td700)</code>. Under 20 is good for crisp cumulus; over 30 means expect overdevelopment. It's shown as the colored bar on the left of the temperature chart and as a tile below it. The five sounding values are filled from the forecast; open <strong>Sounding values (advanced)</strong> under the sliders to edit them if you have a better sounding (e.g. from RASP or a real balloon launch).</p>
 
       <h3>Overriding the forecast</h3>
       <ul>
@@ -240,6 +242,7 @@ code{font-size:14px;overflow-wrap:anywhere}
     <div class="ctl"><label for="sr">Sunrise <output id="srO"></output><span class="edited" id="srEdited" style="display:none">edited</span></label><input type="range" id="sr" min="3" max="9.5" step="0.25" value="6.25"></div>
     <div class="ctl"><label for="ss">Sunset <output id="ssO"></output><span class="edited" id="ssEdited" style="display:none">edited</span></label><input type="range" id="ss" min="15.5" max="22.5" step="0.25" value="20"></div>
     <p class="note">Take the trigger temperature from the morning sounding: it's the surface temperature at which thermals reach a useful height. The curve puts the low at sunrise and the high about 2½ hours after solar noon. The soaring window only counts daylight hours.</p>
+    <details class="adv"><summary>Sounding values (advanced)</summary><p class="note" style="margin:6px 0 0">These feed the K index bar on the left of the chart. They're filled from the forecast; change them to use a real sounding. <code>K = (T850 − T500) + Td850 − (T700 − Td700)</code></p><div class="kgrid" id="kgrid"></div></details>
   </div>
 </div></section>
 
@@ -264,13 +267,6 @@ code{font-size:14px;overflow-wrap:anywhere}
     <div class="note" id="tlReadout" aria-live="polite"></div>
   </div>
   </div>
-</div></section>
-
-<section class="band" style="background:var(--panel)"><div class="wrap">
-  <h2>K index</h2>
-  <p class="sub">Thunderstorm and overdevelopment potential. <code>K = (T850 − T500) + Td850 − (T700 − Td700)</code>, all in °C from the sounding.</p>
-  <div class="kgrid" id="kgrid"></div>
-  <div class="kres"><span class="big" id="kVal">–</span><span id="kTxt"></span></div>
 </div></section>
 
 <main class="band"><div class="wrap">
@@ -357,17 +353,19 @@ ROWS.forEach(r=>{
   if(r.id==='syn'||r.id==='climb')r.manual=true;
   if(r.id==='ground'||r.id==='cu'||r.id==='vis')r.estimate=true;
 });
-$('list').innerHTML=G.map(([gn,rs])=>`<div class="grp"><h3>${gn}</h3>${rs.map(r=>`<div class="row" data-id="${r.id}"><div class="nm">${r.n}${r.c?' <small class="crit">Critical</small>':''}${r.a?' <small class="auto">Set from the calculator above</small>':''}${r.manual?' <small class="manual">Manual</small>':''}${r.estimate?' <small class="estimate">Estimate</small>':''}</div>${r.o.map((t,i)=>`<button class="pill" style="--c:${C[L[i]]}" data-i="${i}" aria-pressed="false"${r.a?' disabled':''}>${t}</button>`).join('')}</div>`).join('')}</div>`).join('');
+$('list').innerHTML=G.map(([gn,rs])=>`<div class="grp"><h3>${gn}</h3>${rs.map(r=>`<div class="row" data-id="${r.id}"><div class="nm">${r.n}${r.c?' <small class="crit">Critical</small>':''}${r.a?' <small class="auto">Set from the chart above</small>':''}${r.manual?' <small class="manual">Manual</small>':''}${r.estimate?' <small class="estimate">Estimate</small>':''}</div>${r.o.map((t,i)=>`<button class="pill" style="--c:${C[L[i]]}" data-i="${i}" aria-pressed="false"${r.a?' disabled':''}>${t}</button>`).join('')}</div>`).join('')}</div>`).join('');
 
 
 const pk=()=>Math.min((st.sr+st.ss)/2+2.5,st.ss-.5);
 const T=h=>{const{lo,hi,sr}=st,p=pk();if(h<sr)h+=24;if(h<=p)return lo+(hi-lo)*(1-Math.cos(Math.PI*(h-sr)/(p-sr)))/2;return hi-(hi-lo)*(1-Math.cos(Math.PI*(h-p)/(sr+24-p)))/2};
 const win=()=>{let a=null,b=null;for(let h=st.sr;h<=st.ss;h+=.05){if(T(h)>=st.tr){if(a===null)a=h;b=h}}return a===null?null:[a,b]};
 
+const kCalc=()=>{const k=st.k,v=(k.t850-k.t500)+k.td850-(k.t700-k.td700);return KF.every(([x])=>Number.isFinite(k[x]))?Math.round(v*10)/10:null};
+const kRisk=v=>v==null?'No sounding data':v<20?'Low storm risk':v<=30?'Watch for overdevelopment':'Storms likely';
 const s=$('chart');
 const draw=()=>{
  const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
- const m={l:40,r:W<520?62:90,t:40,b:30};
+ const m={l:W<520?76:92,r:W<520?62:90,t:40,b:30};
  const {lo,hi,tr,sr,ss}=st;
  const ymin=Math.floor((Math.min(lo,tr)-3)/5)*5,ymax=Math.ceil((Math.max(hi,tr)+3)/5)*5;
  const X=h=>m.l+h/24*(W-m.l-m.r),Y=t=>m.t+(ymax-t)/(ymax-ymin)*(H-m.t-m.b);
@@ -375,7 +373,7 @@ const draw=()=>{
  o+=`<rect x="${X(0)}" y="${m.t}" width="${X(sr)-X(0)}" height="${H-m.t-m.b}" fill="var(--night)"/><rect x="${X(ss)}" y="${m.t}" width="${X(24)-X(ss)}" height="${H-m.t-m.b}" fill="var(--night)"/>`;
  const sy=m.t-18,dl=ss-sr;
  o+=`<line x1="${X(sr)}" x2="${X(ss)}" y1="${sy}" y2="${sy}" stroke="var(--sun)" stroke-width="3"/>`;
- [[sr,'Sunrise'],[ss,'Sunset']].forEach(([h,l],i)=>{o+=`<line x1="${X(h)}" x2="${X(h)}" y1="${sy}" y2="${H-m.b}" stroke="var(--sun)" stroke-width="1.5" stroke-dasharray="3 4"/><circle cx="${X(h)}" cy="${sy}" r="6" fill="var(--sun)"/><text x="${X(h)+(i?-10:10)}" y="${sy+4}" text-anchor="${i?'end':'start'}">${W<520?'':l+' '}${hm(h)}</text>`});
+ const cr=X(ss)-X(sr)<(W<520?120:230);[[sr,'Sunrise'],[ss,'Sunset']].forEach(([h,l],i)=>{o+=`<line x1="${X(h)}" x2="${X(h)}" y1="${sy}" y2="${H-m.b}" stroke="var(--sun)" stroke-width="1.5" stroke-dasharray="3 4"/><circle cx="${X(h)}" cy="${sy}" r="6" fill="var(--sun)"/><text x="${X(h)+(i?-10:10)*(cr?-1:1)}" y="${sy+4}" text-anchor="${(i?1:0)^(cr?1:0)?'end':'start'}">${W<520||cr?'':l+' '}${hm(h)}</text>`});
  if(X(ss)-X(sr)>(W<520?150:260))o+=`<text x="${(X(sr)+X(ss))/2}" y="${sy+4}" text-anchor="middle" font-weight="600">${dl.toFixed(1)} h daylight</text>`;
  for(let t=ymin;t<=ymax;t+=5){o+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--line)"/><text x="${m.l-6}" y="${Y(t)+4}" text-anchor="end" style="fill:var(--mut)">${t}°</text>`}
  const step=W<520?6:3;
@@ -389,9 +387,18 @@ const draw=()=>{
  o+=`<circle cx="${X(pk())}" cy="${Y(hi)}" r="5.5" fill="var(--sky)"/><text x="${X(pk())}" y="${Y(hi)-11}" text-anchor="middle">High ${hi}°</text>`;
  const bx=W-m.r+(W<520?30:44);
  if(Math.abs(Y(tr)-(Y(hi)+Y(lo))/2)>20||W>=520){
-  o+=`<line x1="${bx}" x2="${bx}" y1="${Y(hi)}" y2="${Y(lo)}" stroke="var(--ink)" stroke-width="2"/><line x1="${bx-5}" x2="${bx+5}" y1="${Y(hi)}" y2="${Y(hi)}" stroke="var(--ink)" stroke-width="2"/><line x1="${bx-5}" x2="${bx+5}" y2="${Y(lo)}" stroke="var(--ink)" stroke-width="2"/>`;
+  o+=`<line x1="${bx}" x2="${bx}" y1="${Y(hi)}" y2="${Y(lo)}" stroke="var(--ink)" stroke-width="2"/><line x1="${bx-5}" x2="${bx+5}" y1="${Y(hi)}" y2="${Y(hi)}" stroke="var(--ink)" stroke-width="2"/><line x1="${bx-5}" x2="${bx+5}" y1="${Y(lo)}" y2="${Y(lo)}" stroke="var(--ink)" stroke-width="2"/>`;
   if(W>=520)o+=`<text x="${bx+8}" y="${(Y(hi)+Y(lo))/2-2}" font-weight="600">${hi-lo}°C</text><text x="${bx+8}" y="${(Y(hi)+Y(lo))/2+14}" style="fill:var(--mut)">range</text>`;
  }
+ {const kv=kCalc(),gx=6,gw=12,gt=m.t,gb=H-m.b,K=v=>gb-Math.max(0,Math.min(40,v))/40*(gb-gt);
+  const lv=kv==null?null:kv<20?0:kv<=30?1:2,op=kv==null?.35:1;
+  o+=`<g role="img" aria-label="K index ${kv==null?'unavailable':kv+': '+kRisk(kv)}"><title>K index ${kv==null?'–':kv}: ${kRisk(kv)}</title>`;
+  o+=`<text x="${gx}" y="${m.t-14}" font-weight="600">K</text>`;
+  [[0,20,'g'],[20,30,'y'],[30,40,'r']].forEach(([a,b,c])=>{o+=`<rect x="${gx}" y="${K(b)}" width="${gw}" height="${K(a)-K(b)}" fill="${C[c]}" opacity="${op}"/>`});
+  const my=kv==null?null:K(kv);
+  [20,30].forEach(t=>{if(my==null||Math.abs(K(t)-my)>14)o+=`<text x="${gx+gw+4}" y="${K(t)+4}" style="fill:var(--mut);font-size:12px">${t}</text>`});
+  if(kv!=null){o+=`<line x1="${gx-4}" x2="${gx+gw+4}" y1="${my}" y2="${my}" stroke="var(--ink)" stroke-width="3"/><text x="${gx+gw+4}" y="${my+5}" font-weight="700" style="fill:${C[L[lv]]}">${Math.round(kv)}</text>`}
+  o+=`</g><line x1="${m.l-36}" x2="${m.l-36}" y1="${gt}" y2="${gb}" stroke="var(--line)"/>`;}
  s.innerHTML=o;
 };
 const ro=new ResizeObserver(draw);ro.observe(s);
@@ -407,15 +414,12 @@ const update=()=>{
  sel.margin=mg>=5?0:mg>=0?1:2;
  sel.trig=!w?2:w[0]<11?0:w[0]<=13?1:2;
  sel.win=wl>=6?0:wl>=3?1:2;
- const k=st.k,kv=(k.t850-k.t500)+k.td850-(k.t700-k.td700);
- const kok=KF.every(([x])=>Number.isFinite(k[x]));
- sel.k=!kok?1:kv<20?0:kv<=30?1:2;
- KF.forEach(([x])=>{const el=$('k_'+x);if(document.activeElement!==el)el.value=k[x]});
- $('kVal').textContent=kok?Math.round(kv*10)/10:'–';$('kVal').style.color=C[L[sel.k]];
- $('kTxt').textContent=!kok?'Enter all five values':kv<20?'Low thunderstorm risk: good for crisp cumulus':kv<=30?'Isolated to scattered storms possible: watch for overdevelopment':'Storms likely: expect overdevelopment and spreadout';
+ const kv=kCalc();
+ sel.k=kv==null?1:kv<20?0:kv<=30?1:2;
+ KF.forEach(([x])=>{const el=$('k_'+x);if(document.activeElement!==el)el.value=Number.isFinite(st.k[x])?st.k[x]:''});
  const sc=(v,cl,l)=>`<div class="stat" style="border-color:${C[L[cl]]}"><span class="big">${v}</span><small>${l}</small></div>`;
  const dl=st.ss-st.sr;
- $('stats').innerHTML=`<div class="stat" style="border-color:var(--sun)"><span class="big">${Math.floor(dl)}h ${String(Math.round(dl%1*60)).padStart(2,'0')}m</span><small>Daylight ${hm(st.sr)}–${hm(st.ss)}</small></div>`+sc(`${rg}°C`,sel.range,`Range (${Math.round(rg*9/5)}°F)`)+sc(w?hm(w[0]):'Never',sel.trig,'Trigger reached')+sc(w?`${wl.toFixed(1)} h`:'0 h',sel.win,w?`Window ${hm(w[0])}–${hm(w[1])}`:'No soaring window')+sc(`${mg>0?'+':''}${mg}°C`,sel.margin,'High above trigger');
+ $('stats').innerHTML=`<div class="stat" style="border-color:var(--sun)"><span class="big">${Math.floor(dl)}h ${String(Math.round(dl%1*60)).padStart(2,'0')}m</span><small>Daylight ${hm(st.sr)}–${hm(st.ss)}</small></div>`+sc(`${rg}°C`,sel.range,`Range (${Math.round(rg*9/5)}°F)`)+sc(w?hm(w[0]):'Never',sel.trig,'Trigger reached')+sc(w?`${wl.toFixed(1)} h`:'0 h',sel.win,w?`Window ${hm(w[0])}–${hm(w[1])}`:'No soaring window')+sc(`${mg>0?'+':''}${mg}°C`,sel.margin,'High above trigger')+sc(kv==null?'–':`K ${Math.round(kv)}`,sel.k,kRisk(kv));
  document.querySelectorAll('.row').forEach(r=>{const v=sel[r.dataset.id];r.querySelectorAll('.pill').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.i===v)))});
  const n=[0,0,0];ROWS.forEach(r=>{if(sel[r.id]!=null)n[sel[r.id]]++});
  const tot=n[0]+n[1]+n[2];
